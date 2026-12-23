@@ -1,15 +1,15 @@
 ---
-name: gpt-image-playground
-description: Generate and edit images with the user's GPT Image Playground app on this Windows PC through its `gpt-image-playground` CLI, and read or change everything in the app's settings (API profiles and keys, models, providers, custom providers, image parameters, batch prompts, proxy and other preferences). Use when the user asks to draw, generate, edit or restyle an image (e.g. "draw a...", "generate an image of...", "edit this image to...", "generate with GPT Image Playground") or look up past results in its history; also when they want to add or switch an API profile, set an API key, change the model, size, quality or other parameters, or configure a custom image API provider in the app.
+name: ai-image-playground
+description: Generate and edit images with the user's AI-image-Playground app on this Windows PC through its `ai-image-playground` CLI, and read or change everything in the app's settings (API profiles and keys, models, providers, custom providers, image parameters, batch prompts, proxy and other preferences). Use when the user asks to draw, generate, edit or restyle an image (e.g. "draw a...", "generate an image of...", "edit this image to...", "generate with AI-image-Playground") or look up past results in its history; also when they want to add or switch an API profile, set an API key, change the model, size, quality or other parameters, or configure a custom image API provider in the app.
 ---
 
-# Generate Images and Manage Settings with GPT Image Playground
+# Generate Images and Manage Settings with AI-image-Playground
 
-GPT Image Playground is an image generation app on the user's PC. Its CLI `gpt-image-playground` operates directly on the running app: image generation uses the active API profile and parameters in the app and results appear in the app's history; changing settings behaves the same as using the Settings page and updates the UI immediately.
+AI-image-Playground is an image generation app on the user's PC. Its CLI `ai-image-playground` operates directly on the running app: image generation uses the active API profile and parameters in the app and results appear in the app's history; changing settings behaves the same as using the Settings page and updates the UI immediately.
 
 ## Invocation
 
-- If "Add to PATH" was checked during installation, invoke `gpt-image-playground` directly; otherwise use the full path, which defaults to `%LOCALAPPDATA%\GPT Image Playground\bin\gpt-image-playground.exe`. See [references/cli.md](references/cli.md) for flags and JSON fields.
+- If "Add to PATH" was checked during installation, invoke `ai-image-playground` directly; otherwise use the full path, which defaults to `%LOCALAPPDATA%\AI-image-Playground\bin\ai-image-playground.exe`. See [references/cli.md](references/cli.md) for flags and JSON fields.
 - The app must remain open. If the CLI reports that the app is not running, ask the user to open it and try again.
 
 ## Image Generation
@@ -19,10 +19,10 @@ First run `parameters --json` to inspect the parameter panel for the active prof
 Command examples:
 
 ```
-gpt-image-playground generate an orange cat lying on a keyboard
-gpt-image-playground generate change the background to a beach --image D:\Pictures\cat.png --size 1536x1024
-gpt-image-playground generate --prompt "spring forest" --prompt "winter forest" -n 2
-gpt-image-playground generate a sandy beach --aspect-ratio 16:9 --resolution 2K
+ai-image-playground generate an orange cat lying on a keyboard
+ai-image-playground generate change the background to a beach --image D:\Pictures\cat.png --size 1536x1024
+ai-image-playground generate --prompt "spring forest" --prompt "winter forest" -n 2
+ai-image-playground generate a sandy beach --aspect-ratio 16:9 --resolution 2K
 ```
 
 - `generate` waits until all images finish generating and often takes several minutes — **always run it in the background**, then read the output once it finishes.

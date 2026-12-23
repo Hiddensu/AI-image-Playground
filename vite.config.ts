@@ -8,6 +8,25 @@ import { normalizeDevProxyConfig } from './src/lib/devProxy'
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'))
 
+// 默认使用 CDN 内置字体时，不把 fonts/ 下约 30MB 的本地字体文件打进安装包；
+// 仅当构建时显式设置 VITE_BUILTIN_FONT_SOURCE=local 才保留本地字体资源
+function stripBundledFonts(enabled: boolean) {
+  const VIRTUAL_ID = '\0bundled-font-disabled'
+  const LOCAL_FONT_CSS = /\.\.\/\.\.\/fonts\/(?:harmonyos-sans-sc|maple-mono-nf-cn)\.css$/
+  return {
+    name: 'strip-bundled-fonts',
+    enforce: 'pre' as const,
+    resolveId(id: string) {
+      if (enabled && LOCAL_FONT_CSS.test(id)) return VIRTUAL_ID
+      return null
+    },
+    load(id: string) {
+      if (id === VIRTUAL_ID) return ''
+      return null
+    },
+  }
+}
+
 function loadDevProxyConfig() {
   try {
     return normalizeDevProxyConfig(
@@ -28,8 +47,10 @@ export default defineConfig(async ({ command, mode }) => {
   if (defaultApiUrl.startsWith('embedded-config:')) process.env.VITE_DEFAULT_API_URL = defaultApiUrl
   const devProxyConfig = command === 'serve' ? loadDevProxyConfig() : null
 
+  const bundleLocalFonts = String(process.env.VITE_BUILTIN_FONT_SOURCE ?? env.VITE_BUILTIN_FONT_SOURCE ?? '').trim().toLowerCase() === 'local'
+
   return {
-    plugins: [react()],
+    plugins: [react(), ...(command === 'build' && !bundleLocalFonts ? [stripBundledFonts(true)] : [])],
     base: './',
     build: {
       rollupOptions: {

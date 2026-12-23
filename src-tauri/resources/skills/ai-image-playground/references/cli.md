@@ -1,13 +1,13 @@
-# gpt-image-playground CLI 参考
+# ai-image-playground CLI 参考
 
-只有安装时勾选了“添加到 PATH”才能直接输入 `gpt-image-playground`（改了 PATH 后要重新打开终端），否则用完整路径，默认是 `%LOCALAPPDATA%\GPT Image Playground\bin\gpt-image-playground.exe`。
+只有安装时勾选了“添加到 PATH”才能直接输入 `ai-image-playground`（改了 PATH 后要重新打开终端），否则用完整路径，默认是 `%LOCALAPPDATA%\AI-image-Playground\bin\ai-image-playground.exe`。
 
 每条命令都交给正在运行的应用执行，应用需要保持打开。`-h` / `--help` 显示用法，`--version` 显示版本。
 
 ## parameters
 
 ```
-gpt-image-playground parameters [--profile <配置 ID>] [--model <模型 ID>] [--all]
+ai-image-playground parameters [--profile <配置 ID>] [--model <模型 ID>] [--all]
                                 [--format <格式>] [--aspect-ratio <比例>] [--resolution <档位>] [--with-images | --input-count <数量>] [生图参数] [--json]
 ```
 
@@ -59,7 +59,7 @@ JSON 的 `profiles[].models[]` 包含：
 ## generate
 
 ```
-gpt-image-playground generate <提示词> [--prompt <提示词>]… [--image <图片>]… [--size <尺寸>]
+ai-image-playground generate <提示词> [--prompt <提示词>]… [--image <图片>]… [--size <尺寸>]
                               [--aspect-ratio <比例>] [--resolution <档位>]
                               [--quality <质量>] [--complexity auto|low|medium|high] [-n <数量>]
                               [--format png|jpeg|webp|svg|gif] [--frames <2-16>] [--frame-duration <20-2000>]
@@ -89,8 +89,8 @@ gpt-image-playground generate <提示词> [--prompt <提示词>]… [--image <�
 **查询与生成示例**：假设当前配置支持参考图编辑和 JPEG 输出，先查询这两个条件下的可用参数，再提交生成：
 
 ```
-gpt-image-playground parameters --with-images --format jpeg --json
-gpt-image-playground generate 把背景换成海边 --image D:\图片\猫.png --format jpeg
+ai-image-playground parameters --with-images --format jpeg --json
+ai-image-playground generate 把背景换成海边 --image D:\图片\猫.png --format jpeg
 ```
 
 提交成功后先在 stderr 输出一行 `已提交任务：<任务 ID>、…`，全部任务结束后输出每个任务的结果和图片路径。图片路径指向应用数据目录中的文件（文件名是图片 ID），只读，不要改动、移动或删除。
@@ -110,7 +110,7 @@ JSON：
 ## history
 
 ```
-gpt-image-playground history [<任务 ID>…] [--limit <数量>] [--offset <数量>] [--json]
+ai-image-playground history [<任务 ID>…] [--limit <数量>] [--offset <数量>] [--json]
 ```
 
 按时间倒序列出任务：任务 ID、状态、提示词、参数、API 配置、模型、创建时间、参考图与结果的图片 ID、图片路径、失败原因。`--limit` 为 1–50，默认 10；`--offset` 跳过前面的任务，用于翻页。给出任务 ID 时只列出这些任务，不受 `--limit` 限制，找不到的列在 `missing` 中。
@@ -126,7 +126,7 @@ gpt-image-playground history [<任务 ID>…] [--limit <数量>] [--offset <数�
 ## result delete
 
 ```
-gpt-image-playground result delete <任务 ID> <结果序号> [--json]
+ai-image-playground result delete <任务 ID> <结果序号> [--json]
 ```
 
 删除已完成任务中的一张图片或一项失败记录，序号取自 `history` 的 `outputs[].index`。最后一项不能单独删除，需要在应用中删除整个任务。删除后序号会变化，再次删除前应重新读取 `history`。
@@ -136,7 +136,7 @@ gpt-image-playground result delete <任务 ID> <结果序号> [--json]
 ## image
 
 ```
-gpt-image-playground image <图片 ID 或任务 ID> [--output <目录>] [--json]
+ai-image-playground image <图片 ID 或任务 ID> [--output <目录>] [--json]
 ```
 
 输出图片（给任务 ID 时为该任务的全部图片）的路径；`--output` 另外复制一份。JSON：`{"image_ids":[…],"files":[…]}`。
@@ -144,8 +144,8 @@ gpt-image-playground image <图片 ID 或任务 ID> [--output <目录>] [--json]
 ## settings
 
 ```
-gpt-image-playground settings [--json]
-gpt-image-playground settings set <键> <值> [--json]
+ai-image-playground settings [--json]
+ai-image-playground settings set <键> <值> [--json]
 ```
 
 `settings` 输出偏好设置、生图参数、启用的配置、API 配置（不含 API Key）、自定义服务商和代理，各项见 [settings.md](settings.md)。
@@ -161,10 +161,10 @@ gpt-image-playground settings set <键> <值> [--json]
 ## profile
 
 ```
-gpt-image-playground profile use <配置 ID> [--json]
-gpt-image-playground profile fetch-models [--id <配置 ID>] [--append [模型 ID...]] [--json]
-gpt-image-playground profile save <JSON> [--id <配置 ID>] [--activate | --no-activate] [--json]
-gpt-image-playground profile delete <配置 ID> [--json]
+ai-image-playground profile use <配置 ID> [--json]
+ai-image-playground profile fetch-models [--id <配置 ID>] [--append [模型 ID...]] [--json]
+ai-image-playground profile save <JSON> [--id <配置 ID>] [--activate | --no-activate] [--json]
+ai-image-playground profile delete <配置 ID> [--json]
 ```
 
 `profile fetch-models` 从当前启用配置的供应商拉取完整模型列表，自动过滤不支持的旧代或非适用模型；每行输出一个受支持的模型 ID，若存在被过滤的模型，会在末尾列出这些模型及其原因。自定义供应商需先配置模型列表映射；使用游标分页的接口还需填写下一页游标路径和请求参数名，见[自定义服务商](custom-provider.md)。用 `--id` 指定其他配置，用 `--json` 获取含 `profile_id`、`models` 和 `unsupported_models` 的对象。
@@ -176,20 +176,20 @@ gpt-image-playground profile delete <配置 ID> [--json]
 - `<JSON>` 写 `-` 时从标准输入读取，内容较长或带引号时更稳妥：
 
 ```
-echo '{"name":"我的配置","baseUrl":"https://api.example.com/v1","apiKey":"…","model":"gpt-image-2"}' | gpt-image-playground profile save -
+echo '{"name":"我的配置","baseUrl":"https://api.example.com/v1","apiKey":"…","model":"gpt-image-2"}' | ai-image-playground profile save -
 ```
 
 要切换配置中的模型，修改 `selectedModel`，值取自该配置的模型列表；加 `--activate` 可同时启用配置：
 
 ```
-echo '{"selectedModel":"<模型 ID>"}' | gpt-image-playground profile save - --id <配置 ID> --activate
+echo '{"selectedModel":"<模型 ID>"}' | ai-image-playground profile save - --id <配置 ID> --activate
 ```
 
 ## provider
 
 ```
-gpt-image-playground provider save <JSON> [--id <服务商 ID>] [--json]
-gpt-image-playground provider delete <服务商 ID> [--json]
+ai-image-playground provider save <JSON> [--id <服务商 ID>] [--json]
+ai-image-playground provider delete <服务商 ID> [--json]
 ```
 
 `<JSON>` 为服务商的 Manifest，见 [custom-provider.md](custom-provider.md)，同样可以写 `-` 从标准输入读取。带 `--id` 时用提交的完整 Manifest 替换原定义；修改前可用 `settings --json` 读取 `custom_providers` 中的原定义。删除后，使用它的 API 配置切回 OpenAI 兼容接口。

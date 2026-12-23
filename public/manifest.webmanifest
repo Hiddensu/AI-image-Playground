@@ -1,7 +1,7 @@
 {
-  "name": "GPT Image Playground",
-  "short_name": "GPT Image",
-  "description": "GPT Image Playground — 支持 GPT Image、Gemini（Nano Banana）、Grok 和 Seedream 的图片生成与编辑工具，提供 Web 与 Windows 端，支持自定义供应商、画板标注、遮罩编辑与 Agent 多轮对话，本地存储。 | AI image generation & editing for Web & Windows — custom APIs, canvas/mask editing, Agent mode & local storage.",
+  "name": "AI-image-Playground",
+  "short_name": "AI-image",
+  "description": "AI-image-Playground — 基于 GPT Image Playground 魔改的 AI 图片生成与编辑工作台，支持流水线生图、提示词优化、提示词管理与批注编辑，本地存储。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

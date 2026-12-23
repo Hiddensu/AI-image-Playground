@@ -7,7 +7,7 @@ fn skill_copy_compare_and_ownership() {
     fs::create_dir_all(src.join("references")).unwrap();
     fs::write(
         src.join("SKILL.md"),
-        "---\nname: gpt-image-playground\n---\n",
+        "---\nname: ai-image-playground\n---\n",
     )
     .unwrap();
     fs::write(src.join("references").join("settings.md"), "a").unwrap();
@@ -63,7 +63,7 @@ fn skill_replace_restores_interrupted_backup() {
     fs::create_dir_all(&src).unwrap();
     fs::write(
         src.join("SKILL.md"),
-        "---\nname: gpt-image-playground\n---\n",
+        "---\nname: ai-image-playground\n---\n",
     )
     .unwrap();
     // 正式文件夹不在但有备份时按需要更新处理，启动时会自动恢复

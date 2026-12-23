@@ -5,56 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#111827" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="GPT Image" />
+    <meta name="apple-mobile-web-app-title" content="AI-image-Playground" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="apple-touch-icon" href="../pwa-icon.svg" />
     <link rel="icon" href="../pwa-icon.svg" type="image/svg+xml" />
-    <title>GPT Image Playground</title>
-    <meta name="description" content="GPT Image Playground — AI image generation &amp; editing for GPT Image, Gemini (Nano Banana), Grok &amp; Seedream. Web &amp; Windows, custom APIs, canvas/mask, Agent mode." />
-    <link rel="canonical" href="https://gpt-image-playground.cooksleep.dev/en/" />
-    <link rel="alternate" hreflang="zh-CN" href="https://gpt-image-playground.cooksleep.dev/" />
-    <link rel="alternate" hreflang="en" href="https://gpt-image-playground.cooksleep.dev/en/" />
-    <link rel="alternate" hreflang="x-default" href="https://gpt-image-playground.cooksleep.dev/" />
-
+    <title>AI-image-Playground</title>
+    <meta name="description" content="AI-image-Playground — an AI image generation and editing workbench forked from GPT Image Playground, with batch pipeline generation, prompt optimization, prompt library and annotation-based editing." />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="GPT Image Playground" />
-    <meta property="og:url" content="https://gpt-image-playground.cooksleep.dev/en/" />
-    <meta property="og:title" content="GPT Image Playground — Image generation and editing playground for GPT Image, Gemini (Nano Banana), Grok, and Seedream" />
-    <meta property="og:description" content="GPT Image Playground — AI image generation &amp; editing for GPT Image, Gemini (Nano Banana), Grok &amp; Seedream. Web &amp; Windows, custom APIs, canvas/mask, Agent mode." />
-    <meta property="og:image" content="https://gpt-image-playground.cooksleep.dev/og-preview.en.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="600" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="zh_CN" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GPT Image Playground — Image generation and editing playground for GPT Image, Gemini (Nano Banana), Grok, and Seedream" />
-    <meta name="twitter:description" content="GPT Image Playground — AI image generation &amp; editing for GPT Image, Gemini (Nano Banana), Grok &amp; Seedream. Web &amp; Windows, custom APIs, canvas/mask, Agent mode." />
-    <meta name="twitter:image" content="https://gpt-image-playground.cooksleep.dev/og-preview.en.jpg" />
-
+    <meta property="og:site_name" content="AI-image-Playground" />
+    <meta property="og:title" content="AI-image-Playground — AI image workbench with pipeline generation, prompt tools and annotation editing" />
+    <meta property="og:description" content="Forked from GPT Image Playground. Supports GPT Image, Gemini (Nano Banana), Grok and Seedream, with local data storage." />
+    <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "GPT Image Playground",
-        "alternateName": "GPT Image",
-        "url": "https://gpt-image-playground.cooksleep.dev/en/",
-        "description": "GPT Image Playground — AI image generation & editing for GPT Image, Gemini (Nano Banana), Grok & Seedream. Web & Windows, custom APIs, canvas/mask, Agent mode.",
+        "@type": "SoftwareApplication",
+        "name": "AI-image-Playground",
+        "url": "https://github.com/Hiddensu/AI-image-Playground",
+        "description": "AI image workbench forked from GPT Image Playground, with pipeline generation, prompt optimization, prompt library and annotation editing.",
         "applicationCategory": "DesignApplication",
-        "operatingSystem": "Web, Windows",
-        "inLanguage": "en",
+        "operatingSystem": "macOS, Windows, Web",
         "isAccessibleForFree": true,
-        "license": "https://opensource.org/licenses/MIT",
-        "image": "https://gpt-image-playground.cooksleep.dev/og-preview.en.jpg",
-        "featureList": [
-          "Support for GPT Image, Gemini (Nano Banana), Grok, and Seedream",
-          "Web UI and Windows desktop app",
-          "OpenAI-compatible, Google, xAI, ByteDance, New API, sub2api, and fal.ai endpoints, plus custom provider configurations",
-          "Text-to-image, reference-image editing, canvas annotations, mask editing, and multi-turn Agent conversations",
-          "Local storage for images and history"
-        ],
-        "sameAs": "https://github.com/CookSleep/gpt_image_playground"
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "sameAs": "https://github.com/Hiddensu/AI-image-Playground"
       }
     </script>
     <script src="../color-mode.js"></script>
@@ -66,13 +40,12 @@
     <script type="module" src="/src/main.tsx"></script>
     <noscript>
       <main class="mx-auto max-w-2xl space-y-4 px-6 py-16 text-balance text-center leading-relaxed">
-        <h1 class="text-3xl font-bold">GPT Image Playground</h1>
-        <p class="font-medium">An image generation and editing playground for GPT Image, Gemini (Nano Banana), Grok, and Seedream</p>
-        <p>Available as a Web UI and Windows desktop app. Supports OpenAI-compatible, Google, xAI, ByteDance, New API, sub2api, and fal.ai endpoints, plus custom provider configurations for nonstandard APIs. Supports text-to-image, reference-image editing, canvas annotations, mask editing, and multi-turn Agent conversations, with images and history stored locally.</p>
-        <p class="font-medium">Enable JavaScript and reload the page to get started.</p>
+        <h1 class="text-3xl font-bold">AI-image-Playground</h1>
+        <p class="font-medium">An AI image generation and editing workbench forked from GPT Image Playground</p>
+        <p>Supports custom APIs, pipeline generation, prompt optimization, prompt library, annotation editing, canvas/mask editing and Agent conversations. Images and history stay local.</p>
+        <p class="font-medium">Please enable JavaScript and reload the page.</p>
         <p class="space-x-4">
-          <a class="underline underline-offset-4" href="../" lang="zh-CN" hreflang="zh-CN">简体中文</a>
-          <a class="underline underline-offset-4" href="https://github.com/CookSleep/gpt_image_playground">GitHub repository</a>
+          <a class="underline underline-offset-4" href="https://github.com/Hiddensu/AI-image-Playground">GitHub repository</a>
         </p>
       </main>
     </noscript>

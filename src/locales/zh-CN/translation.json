@@ -6,6 +6,8 @@
     "couldNotCheckForUpdates": "检查更新失败：{{detail}}",
     "currentVersionV": "当前版本 v{{value}}",
     "derivedFromNotice": "基于 GPT Image Playground（MIT）与 Prompt Optimizer（AGPL-3.0）修改，版权与许可声明见 NOTICE",
+    "upstreamProject": "上游项目：GPT Image Playground（MIT）",
+    "upstreamProjectDescription": "本项目基于 CookSleep 的 GPT Image Playground 修改，版权归原作者所有",
     "githubRepository": "GitHub 仓库",
     "licensesForFontsAndDependenciesUsedIn": "本软件使用的字体与依赖库的许可",
     "openSourceLicense": "开源协议",
@@ -559,9 +561,9 @@
     "all": "全部",
     "apiEndpoint": "API 接口",
     "apiProxy": "API 代理",
-    "appName": "GPT Image Playground",
+    "appName": "AI-image-Playground",
     "aspectRatio": "比例",
-    "authorHandle": "@CookSleep",
+    "authorHandle": "@Hiddensu",
     "auto": "自动",
     "background": "背景",
     "brush": "画笔",
@@ -1806,8 +1808,8 @@
     "remove": "移除",
     "removed": "已移除",
     "skillFolder": "Skill 文件夹",
-    "theSkillTellsAiToolsWhenAnd": "Skill 为 AI 工具提供 GPT Image Playground CLI 的使用说明，包括何时调用、如何生图与修改设置。Claude Code 读取「~\\.claude\\skills」，Codex 读取「~\\.agents\\skills」，Cursor、VS Code 与 OpenCode 两处都会读取，安装其中一处即可。已安装的 Skill 会在客户端启动时自动更新到当前版本。",
-    "thisFolderAlreadyContainsAnotherSkillNamed": "此目录已有另一个名为 gpt-image-playground 的 Skill",
+    "theSkillTellsAiToolsWhenAnd": "Skill 为 AI 工具提供 AI-image-Playground CLI 的使用说明，包括何时调用、如何生图与修改设置。Claude Code 读取「~\\.claude\\skills」，Codex 读取「~\\.agents\\skills」，Cursor、VS Code 与 OpenCode 两处都会读取，安装其中一处即可。已安装的 Skill 会在客户端启动时自动更新到当前版本。",
+    "thisFolderAlreadyContainsAnotherSkillNamed": "此目录已有另一个名为 ai-image-playground 的 Skill",
     "update": "更新",
     "updated": "已更新",
     "updateRequired": "与当前版本不一致，需要更新"
@@ -1856,7 +1858,7 @@
   "supportPromptModal": {
     "milestoneMessage": "你已经成功生成了超过 <strong>50</strong> 张图片！<br />如果这个工具对你有所帮助，<br />欢迎赞助作者支持开发，或前往反馈问题与建议。",
     "sponsor": "赞助作者",
-    "thanksForUsingPlayground": "感谢使用 🎉"
+    "thanksForUsingPlayground": "感谢使用 AI-image-Playground 🎉"
   },
   "syncSettingsTab": {
     "aboutPathStyleAddressing": "了解路径风格地址",

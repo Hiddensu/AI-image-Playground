@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import CUSTOM_PROVIDER from '../../src-tauri/resources/skills/gpt-image-playground/references/custom-provider.md?raw'
-import CUSTOM_PROVIDER_EN from '../../src-tauri/resources/skills/en/gpt-image-playground/references/custom-provider.md?raw'
+import CUSTOM_PROVIDER from '../../src-tauri/resources/skills/ai-image-playground/references/custom-provider.md?raw'
+import CUSTOM_PROVIDER_EN from '../../src-tauri/resources/skills/en/ai-image-playground/references/custom-provider.md?raw'
 import PROMPT_DOC from '../../docs/custom-provider-llm-prompt.md?raw'
 import PROMPT_DOC_EN from '../../docs/custom-provider-llm-prompt.en.md?raw'
 import {

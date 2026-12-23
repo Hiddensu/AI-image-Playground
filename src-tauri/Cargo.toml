@@ -1,20 +1,20 @@
 [package]
-name = "gpt-image-playground"
-version = "0.10.7"
-description = "GPT Image Playground"
+name = "ai-image-playground"
+version = "0.1.0"
+description = "AI-image-Playground"
 license = "AGPL-3.0-only"
 edition = "2021"
 
 # 窗口程序；命令行程序 gpt-image-playground-cli 另见下方 [[bin]]
-default-run = "gpt-image-playground"
+default-run = "ai-image-playground"
 
 [lib]
-name = "gpt_image_playground_lib"
+name = "ai_image_playground_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
-# 命令行程序，安装为 bin\gpt-image-playground.exe（与窗口程序同名，所以放在 bin 中），见 src/cli/command.rs
+# 命令行程序，安装为 bin\ai-image-playground.exe（与窗口程序同名，所以放在 bin 中），见 src/cli/command.rs
 [[bin]]
-name = "gpt-image-playground-cli"
+name = "ai-image-playground-cli"
 path = "src/bin/cli.rs"
 
 [build-dependencies]
@@ -72,3 +72,12 @@ windows-sys = { version = "0.61", features = [
 [profile.dev.package."*"]
 # 第三方依赖只保留行号（调用栈仍完整），减小调试构建的体积；需要调试某个依赖时临时给它单独设 debug = true
 debug = "line-tables-only"
+
+# 发布构建：优先减小体积并降低启动阶段的代码页加载量
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+incremental = false

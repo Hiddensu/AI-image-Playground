@@ -155,7 +155,7 @@ export default function Header() {
           <div className="flex-1 min-w-0 pr-2 flex items-center gap-2">
             <h1 className="inline-flex min-w-0 items-start relative mr-2">
               <a
-                href="https://github.com/CookSleep/gpt_image_playground"
+                href="https://github.com/Hiddensu/AI-image-Playground"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[15px] font-semibold tracking-tight text-fg hover:text-fg-secondary transition-colors"

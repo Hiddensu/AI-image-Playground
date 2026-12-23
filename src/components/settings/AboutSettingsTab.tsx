@@ -130,7 +130,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
         <div className="min-w-0 flex-1">
           <h4 className="text-base font-bold text-fg">
             <a
-              href="https://github.com/CookSleep/gpt_image_playground"
+              href="https://github.com/Hiddensu/AI-image-Playground"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded outline-none underline-offset-2 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-blue-500/40"
@@ -140,7 +140,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
           </h4>
           <p className="mt-0.5 text-sm text-fg-muted">
             <a
-              href="https://github.com/CookSleep"
+              href="https://github.com/Hiddensu"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded outline-none underline-offset-2 transition-colors hover:text-fg-body hover:underline focus-visible:text-fg-body focus-visible:underline focus-visible:ring-2 focus-visible:ring-blue-500/40"
@@ -154,7 +154,7 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
         </div>
         <span className="relative inline-flex shrink-0" {...githubTooltip.handlers}>
           <a
-            href="https://github.com/CookSleep/gpt_image_playground"
+            href="https://github.com/Hiddensu/AI-image-Playground"
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t('aboutSettingsTab.githubRepository')}
@@ -210,13 +210,13 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
             </svg>
           )}
           title={t('common.reportAnIssue')}
-          href="https://github.com/CookSleep/gpt_image_playground/issues"
+          href="https://github.com/Hiddensu/AI-image-Playground/issues"
           right={EXTERNAL}
         />
         <AboutRow
           icon={<HeartIcon className="h-4 w-4" />}
           title={t('aboutSettingsTab.sponsorTheAuthor')}
-          href="https://www.ifdian.net/a/cooksleep"
+          href="https://ifdian.net/a/sunny5143"
           right={EXTERNAL}
         />
       </AboutCard>
@@ -231,6 +231,13 @@ export default function AboutSettingsTab({ onOpenFontLicenses }: { onOpenFontLic
           title={t('aboutSettingsTab.openSourceLicense')}
           subtitle={t('aboutSettingsTab.thisSoftwareIsOpenSourceUnderThe')}
           href={LICENSE_URL}
+          right={EXTERNAL}
+        />
+        <AboutRow
+          icon={<GithubIcon className="h-4 w-4" />}
+          title={t('aboutSettingsTab.upstreamProject')}
+          subtitle={t('aboutSettingsTab.upstreamProjectDescription')}
+          href="https://github.com/CookSleep/gpt_image_playground"
           right={EXTERNAL}
         />
         <p className="px-4 py-2.5 text-[11px] leading-relaxed text-fg-muted">

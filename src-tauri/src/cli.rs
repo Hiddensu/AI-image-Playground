@@ -1,4 +1,4 @@
-//! 命令行：`gpt-image-playground-cli`（安装为 `bin\gpt-image-playground.exe`，见 `command`）的每条命令经命名管道（见 `pipe`）
+//! 命令行：`ai-image-playground-cli`（安装为 `bin\ai-image-playground.exe`，见 `command`）的每条命令经命名管道（见 `pipe`）
 //! 交给正在运行的应用；应用没有运行时命令直接失败。
 //! 生图、设置和历史记录都在前端，应用这一侧只把命令以 `cli-request` 事件转给主窗口，前端执行完用 `cli_respond` 回传。
 //! - 管道上一个连接一条命令：命令行写一行请求 `{"tool","arguments"}`，应用回一行 `{"text","data","files"}` 或 `{"error"}`；
@@ -121,8 +121,8 @@ async fn call(app: &AppHandle, request: Value, progress: mpsc::UnboundedSender<S
     if !cli.ready.load(Ordering::SeqCst) {
         return json!({
             "error": t(
-                "GPT Image Playground 还没有加载完成，请稍后重试",
-                "GPT Image Playground is still loading. Please try again shortly."
+                "AI-image-Playground 还没有加载完成，请稍后重试",
+                "AI-image-Playground is still loading. Please try again shortly."
             )
         });
     }

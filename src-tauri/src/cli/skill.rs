@@ -1,7 +1,7 @@
 //! 设置“Skill”页的命令：把随安装包附带的 Skill 安装到 AI 工具读取 Skill 的目录。
-//! - 复制到 `~\.claude\skills\gpt-image-playground`（Claude Code）或 `~\.agents\skills\gpt-image-playground`
+//! - 复制到 `~\.claude\skills\ai-image-playground`（Claude Code）或 `~\.agents\skills\ai-image-playground`
 //!   （Codex 等；Cursor、VS Code、OpenCode 两处都读）。目标文件夹的 SKILL.md 不是本应用的时不覆盖、不删除。
-//! - 安装包中的 Skill 在资源目录下的 `skills\gpt-image-playground`（中文）和 `skills\en\gpt-image-playground`（英文）；开发版没有打包资源，直接用 `src-tauri/resources/` 中的。
+//! - 安装包中的 Skill 在资源目录下的 `skills\ai-image-playground`（中文）和 `skills\en\ai-image-playground`（英文）；开发版没有打包资源，直接用 `src-tauri/resources/` 中的。
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -14,7 +14,7 @@ use tauri::{AppHandle, Manager};
 use crate::i18n::{lang_for, Lang};
 
 /// Skill 的文件夹名
-const NAME: &str = "gpt-image-playground";
+const NAME: &str = "ai-image-playground";
 
 /// 启动时的自动更新与设置页的操作可能同时进行，安装和移除依次执行，避免争用同名的临时文件夹
 static EDIT_LOCK: Mutex<()> = Mutex::new(());
@@ -82,8 +82,8 @@ fn bundled_skill(app: &AppHandle, lang: Lang) -> Result<PathBuf, String> {
     let res = app.path().resource_dir().map_err(|err| {
         log::warn!("无法取得资源目录：{err}");
         lang.pick(
-            "找不到 Skill 所在的目录，请重新安装 GPT Image Playground",
-            "Could not find the Skill folder. Please reinstall GPT Image Playground.",
+            "找不到 Skill 所在的目录，请重新安装 AI-image-Playground",
+            "Could not find the Skill folder. Please reinstall AI-image-Playground.",
         )
         .to_string()
     })?;
@@ -370,8 +370,8 @@ pub async fn skill_open_dir(app: AppHandle, language: Option<String>) -> Result<
         .map_err(|err| {
             log::warn!("无法打开 Skill 文件夹：{err}");
             lang.pick(
-                "无法打开 Skill 所在的文件夹，请重新安装 GPT Image Playground",
-                "Could not open the Skill folder. Please reinstall GPT Image Playground.",
+                "无法打开 Skill 所在的文件夹，请重新安装 AI-image-Playground",
+                "Could not open the Skill folder. Please reinstall AI-image-Playground.",
             )
             .to_string()
         })

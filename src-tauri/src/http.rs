@@ -16,7 +16,7 @@ use tokio::sync::watch;
 use crate::proxy::{Proxy, Route};
 
 const CANCELED: &str = "请求已取消";
-const USER_AGENT: &str = concat!("gpt-image-playground/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("ai-image-playground/", env!("CARGO_PKG_VERSION"));
 
 struct Pending {
     cancel: watch::Sender<bool>,

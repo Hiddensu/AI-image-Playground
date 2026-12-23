@@ -1,6 +1,6 @@
 import type { Language } from '../i18n'
 
-export const RELEASE_REPO = 'CookSleep/gpt_image_playground'
+export const RELEASE_REPO = 'Hiddensu/AI-image-Playground'
 export const RELEASES_PAGE_URL = `https://github.com/${RELEASE_REPO}/releases`
 export const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.html'
 export const RELEASES_PER_PAGE = 10

@@ -1,4 +1,4 @@
-//! 应用与命令行之间的命名管道 `\\.\pipe\gpt-image-playground-cli-<当前用户 SID>`：
+//! 应用与命令行之间的命名管道 `\\.\pipe\ai-image-playground-cli-<当前用户 SID>`：
 //! 每个实例都只授予当前用户（SDDL `O:<SID>D:P(A;;GA;;;<SID>)`）并拒绝远程客户端；
 //! 应用以第一个实例的方式创建，名字被占用时不启动；命令行打开后核对服务端进程属于当前用户，
 //! 防止别的用户抢先创建同名管道骗取提示词和 API Key
@@ -79,7 +79,7 @@ fn user_sid() -> io::Result<String> {
 
 pub fn name() -> io::Result<String> {
     Ok(format!(
-        r"\\.\pipe\gpt-image-playground-cli-{}",
+        r"\\.\pipe\ai-image-playground-cli-{}",
         user_sid()?
     ))
 }

@@ -1,4 +1,4 @@
-//! 命令行程序 `gpt-image-playground-cli`（安装为 `bin\gpt-image-playground.exe`，见 `src/bin/cli.rs`）：解析参数，
+//! 命令行程序 `ai-image-playground-cli`（安装为 `bin\ai-image-playground.exe`，见 `src/bin/cli.rs`）：解析参数，
 //! 连接正在运行的应用（见 `pipe`），发出与界面相同的操作，再输出给人看的文本或 `--json`。应用没有运行时直接失败。
 //! - 每条命令一个管道连接，用完即退出；生图提交后先在 stderr 输出任务 ID，等到全部任务结束才返回，中途被中断时任务照常在应用中完成。
 //! - 本机文件在这里处理：`--image` 的路径（相对路径按当前目录）读成 data URL 再交给应用；
@@ -16,26 +16,26 @@ use serde_json::{json, Map, Value};
 use crate::i18n::{self, is_en, t};
 
 const USAGE_ZH: &str = "用法：
-  gpt-image-playground generate <提示词> [--prompt <提示词>]… [--image <图片>]… [--size <尺寸>]
+  ai-image-playground generate <提示词> [--prompt <提示词>]… [--image <图片>]… [--size <尺寸>]
                                 [--aspect-ratio <比例>] [--resolution <档位>]
                                 [--quality <质量>] [--complexity auto|low|medium|high] [-n <{count}>]
                                 [--format png|jpeg|webp|svg|gif] [--frames <{frames}>] [--frame-duration <{duration}>]
                                 [--compression <{compression}>] [--moderation auto|low] [--transparent] [--output <目录>] [--json]
-  gpt-image-playground history [<任务 ID>…] [--limit <数量>] [--offset <数量>] [--json]
-  gpt-image-playground image <图片 ID 或任务 ID> [--output <目录>] [--json]
-  gpt-image-playground result delete <任务 ID> <结果序号> [--json]
-  gpt-image-playground settings [--json]                  设置、生图参数、API 配置、自定义服务商与代理
-  gpt-image-playground parameters [--profile <配置 ID>] [--model <模型 ID>] [--all]
+  ai-image-playground history [<任务 ID>…] [--limit <数量>] [--offset <数量>] [--json]
+  ai-image-playground image <图片 ID 或任务 ID> [--output <目录>] [--json]
+  ai-image-playground result delete <任务 ID> <结果序号> [--json]
+  ai-image-playground settings [--json]                  设置、生图参数、API 配置、自定义服务商与代理
+  ai-image-playground parameters [--profile <配置 ID>] [--model <模型 ID>] [--all]
                                   [--format <格式>] [--aspect-ratio <比例>] [--resolution <档位>] [--with-images | --input-count <数量>] [生图参数] [--json]
-  gpt-image-playground settings set <键> <值> [--json]
-  gpt-image-playground profile fetch-models [--id <配置 ID>] [--append [模型 ID...]] [--json]
-  gpt-image-playground profile use <配置 ID> [--json]      切换启用的 API 配置
-  gpt-image-playground profile save <JSON> [--id <配置 ID>] [--activate | --no-activate] [--json]
-  gpt-image-playground profile delete <配置 ID> [--json]
-  gpt-image-playground provider save <JSON> [--id <服务商 ID>] [--json]
-  gpt-image-playground provider delete <服务商 ID> [--json]
+  ai-image-playground settings set <键> <值> [--json]
+  ai-image-playground profile fetch-models [--id <配置 ID>] [--append [模型 ID...]] [--json]
+  ai-image-playground profile use <配置 ID> [--json]      切换启用的 API 配置
+  ai-image-playground profile save <JSON> [--id <配置 ID>] [--activate | --no-activate] [--json]
+  ai-image-playground profile delete <配置 ID> [--json]
+  ai-image-playground provider save <JSON> [--id <服务商 ID>] [--json]
+  ai-image-playground provider delete <服务商 ID> [--json]
 
-  用正在运行的 GPT Image Playground 生图、查看历史记录、查看和修改设置，效果与在应用里操作相同；应用需要保持打开。
+  用正在运行的 AI-image-Playground 生图、查看历史记录、查看和修改设置，效果与在应用里操作相同；应用需要保持打开。
   generate 用应用启用的 API 配置生图，提交后先输出任务 ID，全部任务结束后输出图片文件的路径；给出的参数会保存为应用的参数。
   多个 --prompt 按应用的批量提交方式一起提交。--image 为参考图：本机图片路径或历史记录中的图片 ID，可重复，数量上限按应用当前启用的模型确定；超限时返回错误，不创建任务。
   质量：auto、low、medium、high、xhigh、max。--output 把结果图片另外复制到该目录。history 给出任务 ID 时只列出这些任务。
@@ -50,26 +50,26 @@ const USAGE_ZH: &str = "用法：
   退出码：0 成功，1 出错，2 用法错误。";
 
 const USAGE_EN: &str = "Usage:
-  gpt-image-playground generate <prompt> [--prompt <prompt>]... [--image <image>]... [--size <size>]
+  ai-image-playground generate <prompt> [--prompt <prompt>]... [--image <image>]... [--size <size>]
                                 [--aspect-ratio <ratio>] [--resolution <tier>]
                                 [--quality <quality>] [--complexity auto|low|medium|high] [-n <{count}>]
                                 [--format png|jpeg|webp|svg|gif] [--frames <{frames}>] [--frame-duration <{duration}>]
                                 [--compression <{compression}>] [--moderation auto|low] [--transparent] [--output <dir>] [--json]
-  gpt-image-playground history [<task-id>...] [--limit <count>] [--offset <count>] [--json]
-  gpt-image-playground image <image-id|task-id> [--output <dir>] [--json]
-  gpt-image-playground result delete <task-id> <index> [--json]
-  gpt-image-playground settings [--json]                  Settings, generation parameters, API profiles, custom providers, and proxy
-  gpt-image-playground parameters [--profile <profile-id>] [--model <model-id>] [--all]
+  ai-image-playground history [<task-id>...] [--limit <count>] [--offset <count>] [--json]
+  ai-image-playground image <image-id|task-id> [--output <dir>] [--json]
+  ai-image-playground result delete <task-id> <index> [--json]
+  ai-image-playground settings [--json]                  Settings, generation parameters, API profiles, custom providers, and proxy
+  ai-image-playground parameters [--profile <profile-id>] [--model <model-id>] [--all]
                                   [--format <format>] [--aspect-ratio <ratio>] [--resolution <tier>] [--with-images | --input-count <count>] [params] [--json]
-  gpt-image-playground settings set <key> <value> [--json]
-  gpt-image-playground profile fetch-models [--id <profile-id>] [--append [model-id...]] [--json]
-  gpt-image-playground profile use <profile-id> [--json]  Switch active API profile
-  gpt-image-playground profile save <JSON> [--id <profile-id>] [--activate | --no-activate] [--json]
-  gpt-image-playground profile delete <profile-id> [--json]
-  gpt-image-playground provider save <JSON> [--id <provider-id>] [--json]
-  gpt-image-playground provider delete <provider-id> [--json]
+  ai-image-playground settings set <key> <value> [--json]
+  ai-image-playground profile fetch-models [--id <profile-id>] [--append [model-id...]] [--json]
+  ai-image-playground profile use <profile-id> [--json]  Switch active API profile
+  ai-image-playground profile save <JSON> [--id <profile-id>] [--activate | --no-activate] [--json]
+  ai-image-playground profile delete <profile-id> [--json]
+  ai-image-playground provider save <JSON> [--id <provider-id>] [--json]
+  ai-image-playground provider delete <provider-id> [--json]
 
-  Generate images, inspect history, and view or update settings in the running GPT Image Playground app; the app must stay open.
+  Generate images, inspect history, and view or update settings in the running AI-image-Playground app; the app must stay open.
   generate uses the active API profile, prints task ID(s) on submission, and prints output file paths when finished; supplied parameters are saved to the app.
   Multiple --prompt flags are submitted together as a batch. --image accepts a local file path or history image ID and may be repeated up to the active model's limit.
   Quality: auto, low, medium, high, xhigh, max. --output copies result images to the given folder. history with task IDs lists only those tasks.
@@ -687,15 +687,15 @@ async fn forward(tool: &str, args: &Map<String, Value>) -> Result<Value, String>
         Ok(pipe) => pipe,
         Err(err) if err.kind() == ErrorKind::NotFound => {
             return Err(t(
-                "GPT Image Playground 没有运行，请先打开应用再重试",
-                "GPT Image Playground is not running. Please open the app and try again.",
+                "AI-image-Playground 没有运行，请先打开应用再重试",
+                "AI-image-Playground is not running. Please open the app and try again.",
             )
             .into());
         }
         Err(err) => {
             return Err(i18n::err(
-                "无法连接 GPT Image Playground",
-                "Could not connect to GPT Image Playground",
+                "无法连接 AI-image-Playground",
+                "Could not connect to AI-image-Playground",
                 err,
             ))
         }
@@ -807,9 +807,9 @@ pub fn run() -> ExitCode {
         Ok(cmd) => cmd,
         Err(message) => {
             if is_en() {
-                eprintln!("{message}. Run `gpt-image-playground --help` for usage.");
+                eprintln!("{message}. Run `ai-image-playground --help` for usage.");
             } else {
-                eprintln!("{message}。用法见 gpt-image-playground --help");
+                eprintln!("{message}。用法见 ai-image-playground --help");
             }
             return ExitCode::from(2);
         }

@@ -130,10 +130,12 @@ export function preloadMarkdownRenderer() {
 
 function loadStreamdown() {
   streamdownPromise ??= Promise.all([
+    import('streamdown/styles.css'),
+    import('katex/dist/katex.min.css'),
     import('streamdown'),
     import('@streamdown/math'),
   ])
-    .then(([streamdown, math]) => ({
+    .then(([, , streamdown, math]) => ({
       type: 'modern' as const,
       Component: streamdown.Streamdown,
       math: {

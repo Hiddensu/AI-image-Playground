@@ -6,6 +6,8 @@
     "couldNotCheckForUpdates": "Could not check for updates: {{detail}}",
     "currentVersionV": "Current version v{{value}}",
     "derivedFromNotice": "Modified from GPT Image Playground (MIT) and Prompt Optimizer (AGPL-3.0); see NOTICE for attribution",
+    "upstreamProject": "Upstream project: GPT Image Playground (MIT)",
+    "upstreamProjectDescription": "Based on GPT Image Playground by CookSleep; copyright belongs to the original author",
     "githubRepository": "GitHub repository",
     "licensesForFontsAndDependenciesUsedIn": "Licenses for fonts and dependencies used in this app",
     "openSourceLicense": "Open-source license",
@@ -569,9 +571,9 @@
     "all": "All",
     "apiEndpoint": "API endpoint",
     "apiProxy": "API proxy",
-    "appName": "GPT Image Playground",
+    "appName": "AI-image-Playground",
     "aspectRatio": "Aspect ratio",
-    "authorHandle": "@CookSleep",
+    "authorHandle": "@Hiddensu",
     "auto": "Auto",
     "background": "Background",
     "brush": "Brush",
@@ -1851,8 +1853,8 @@
     "remove": "Remove",
     "removed": "Removed",
     "skillFolder": "Skill folder",
-    "theSkillTellsAiToolsWhenAnd": "The Skill tells AI tools when and how to use the GPT Image Playground CLI. Claude Code reads “~/.claude/skills” and Codex reads “~/.agents/skills”. Cursor, VS Code, and OpenCode read both. Install in either folder. The app updates installed Skills at startup.",
-    "thisFolderAlreadyContainsAnotherSkillNamed": "This folder already contains another Skill named gpt-image-playground",
+    "theSkillTellsAiToolsWhenAnd": "The Skill tells AI tools when and how to use the AI-image-Playground CLI. Claude Code reads “~/.claude/skills” and Codex reads “~/.agents/skills”. Cursor, VS Code, and OpenCode read both. Install in either folder. The app updates installed Skills at startup.",
+    "thisFolderAlreadyContainsAnotherSkillNamed": "This folder already contains another Skill named ai-image-playground",
     "update": "Update",
     "updated": "Updated",
     "updateRequired": "Update required"
@@ -1902,9 +1904,9 @@
     "thumbnails": "Thumbnails"
   },
   "supportPromptModal": {
-    "milestoneMessage": "You’ve generated over <strong>50</strong> images!<br />If you find Playground useful,<br />consider sponsoring the author or sharing your feedback.",
+    "milestoneMessage": "You’ve generated over <strong>50</strong> images!<br />If you find AI-image-Playground useful,<br />consider sponsoring the author or sharing your feedback.",
     "sponsor": "Sponsor",
-    "thanksForUsingPlayground": "Thanks for using Playground 🎉"
+    "thanksForUsingPlayground": "Thanks for using AI-image-Playground 🎉"
   },
   "syncSettingsTab": {
     "aboutPathStyleAddressing": "About path-style addressing",

@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    gpt_image_playground_lib::run()
+    ai_image_playground_lib::run()
 }

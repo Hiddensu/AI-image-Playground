@@ -109,7 +109,7 @@ export default function HelpModal({ appMode, onClose }: HelpModalProps) {
 
         <div className="pt-4 border-t border-line flex justify-center">
           <a
-            href="https://github.com/CookSleep/gpt_image_playground"
+            href="https://github.com/Hiddensu/AI-image-Playground"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-sm font-medium text-fg-muted hover:text-fg transition-colors group"

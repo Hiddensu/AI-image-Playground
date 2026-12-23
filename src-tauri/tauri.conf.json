@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "GPT Image Playground",
+  "productName": "AI-image-Playground",
   "version": "../package.json",
   "identifier": "com.cooksleep.gpt-image-playground",
   "build": {
@@ -14,7 +14,7 @@
       {
         "label": "main",
         "create": false,
-        "title": "GPT Image Playground",
+        "title": "AI-image-Playground",
         "width": 1280,
         "height": 820,
         "minWidth": 800,
@@ -47,7 +47,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYwODREMkY2Nzg0MzVBQjEKUldTeFdrTjQ5dEtFWU1sUzZwNDBSbEFjR3poRktsbjVnM1VPNUJQajh4S1N1aEplL1ZiTXBqSFYK",
-      "endpoints": ["https://github.com/CookSleep/gpt_image_playground/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/Hiddensu/AI-image-Playground/releases/latest/download/latest.json"],
       "requireSignedVersion": true,
       "windows": {
         "installMode": "passive"
@@ -61,10 +61,10 @@
   },
   "bundle": {
     "active": true,
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "resources": {
-      "resources/skills/gpt-image-playground/": "skills/gpt-image-playground/",
-      "resources/skills/en/gpt-image-playground/": "skills/en/gpt-image-playground/"
+      "resources/skills/ai-image-playground/": "skills/ai-image-playground/",
+      "resources/skills/en/ai-image-playground/": "skills/en/ai-image-playground/"
     },
     "targets": ["nsis"],
     "icon": [

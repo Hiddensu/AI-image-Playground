@@ -1,15 +1,15 @@
 ---
-name: gpt-image-playground
-description: Generate and edit images with the user's GPT Image Playground app on this Windows PC through its `gpt-image-playground` CLI, and read or change everything in the app's settings (API profiles and keys, models, providers, custom providers, image parameters, batch prompts, proxy and other preferences). Use when the user asks to draw, generate, edit or restyle an image, e.g. "画一张……", "生成一张图", "把这张图改成……", "用 GPT Image Playground 出图", or to look up past results in its history; also when they want to add or switch an API profile, set an API key, change the model, size, quality or other parameters, or configure a custom image API provider in the app.
+name: ai-image-playground
+description: Generate and edit images with the user's AI-image-Playground app on this Windows PC through its `ai-image-playground` CLI, and read or change everything in the app's settings (API profiles and keys, models, providers, custom providers, image parameters, batch prompts, proxy and other preferences). Use when the user asks to draw, generate, edit or restyle an image, e.g. "画一张……", "生成一张图", "把这张图改成……", "用 AI-image-Playground 出图", or to look up past results in its history; also when they want to add or switch an API profile, set an API key, change the model, size, quality or other parameters, or configure a custom image API provider in the app.
 ---
 
-# 用 GPT Image Playground 生图与修改设置
+# 用 AI-image-Playground 生图与修改设置
 
-GPT Image Playground 是用户电脑上的生图应用。它的 CLI `gpt-image-playground` 操作的就是正在运行的应用：生图用应用里启用的 API 配置和参数，结果会出现在应用的历史记录中；修改设置与在设置页里操作一样，界面会立即更新。
+AI-image-Playground 是用户电脑上的生图应用。它的 CLI `ai-image-playground` 操作的就是正在运行的应用：生图用应用里启用的 API 配置和参数，结果会出现在应用的历史记录中；修改设置与在设置页里操作一样，界面会立即更新。
 
 ## 调用方式
 
-- 安装时勾选了“添加到 PATH”可以直接调用，否则写完整路径，默认是 `%LOCALAPPDATA%\GPT Image Playground\bin\gpt-image-playground.exe`。参数与 JSON 字段见 [references/cli.md](references/cli.md)。
+- 安装时勾选了“添加到 PATH”可以直接调用，否则写完整路径，默认是 `%LOCALAPPDATA%\AI-image-Playground\bin\ai-image-playground.exe`。参数与 JSON 字段见 [references/cli.md](references/cli.md)。
 - 应用需要保持打开。提示应用没有运行时，请用户打开后再试。
 
 ## 生图
@@ -19,10 +19,10 @@ GPT Image Playground 是用户电脑上的生图应用。它的 CLI `gpt-image-p
 命令写法示例：
 
 ```
-gpt-image-playground generate 一只趴在键盘上的橘猫
-gpt-image-playground generate 把背景换成海边 --image D:\图片\猫.png --size 1536x1024
-gpt-image-playground generate --prompt 春天的森林 --prompt 冬天的森林 -n 2
-gpt-image-playground generate 一片海滩 --aspect-ratio 16:9 --resolution 2K
+ai-image-playground generate 一只趴在键盘上的橘猫
+ai-image-playground generate 把背景换成海边 --image D:\图片\猫.png --size 1536x1024
+ai-image-playground generate --prompt 春天的森林 --prompt 冬天的森林 -n 2
+ai-image-playground generate 一片海滩 --aspect-ratio 16:9 --resolution 2K
 ```
 
 - `generate` 要等全部图片生成完才返回，常常需要几分钟，**一律放到后台运行**，结束后再读输出。
