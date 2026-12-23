@@ -39,12 +39,18 @@ See [Releases](https://github.com/Hiddensu/AI-image-Playground/releases) for `v0
 - `AI-image-Playground_0.1.0_macos_x64.dmg` (Intel Mac)
 - `AI-image-Playground_0.1.0_windows_x64_setup.exe`
 - `AI-image-Playground_0.1.0_windows_arm64_setup.exe`
+- `AI-image-Playground_0.1.0_linux_x64.deb` (Debian / Ubuntu)
+- `AI-image-Playground_0.1.0_linux_x64.rpm` (Fedora / RHEL / openSUSE)
+- `AI-image-Playground_0.1.0_linux_x64.pkg.tar.zst` (Arch / Manjaro)
+- `AI-image-Playground_0.1.0_linux_x64.AppImage` (portable, x86-64)
+
+> Linux packages target x86-64 and require GTK 3 and WebKit2GTK 4.1 (installed automatically by the `.deb` / `.rpm` package managers). Install the `.deb` with `sudo apt install ./xxx.deb`, the `.rpm` with `sudo dnf install ./xxx.rpm`, the pacman package with `sudo pacman -U xxx.pkg.tar.zst`; for the AppImage run `chmod +x` first.
 
 ## 🔧 Tech stack
 
 - **Desktop / system layer: Rust + Tauri 2 (GUI framework)** — window management, native menus, single instance, deep links, clipboard, notifications, dialogs, system proxy, HTTP streaming, SQLite storage, data-dir migration, CLI and bundled AI skills.
 - **UI: React 19 + TypeScript + Vite + Tailwind CSS + Zustand** rendered in the system WebView, bilingual (zh-CN / en), light / dark themes.
-- **Bundling: Tauri Bundler** — macOS `.app` / `.dmg` (arm64, x86_64), Windows NSIS installers (x64, arm64).
+- **Bundling: Tauri Bundler** — macOS `.app` / `.dmg` (arm64, x86_64), Windows NSIS installers (x64, arm64), Linux `.deb` / `.rpm` / `.pkg.tar.zst` / `.AppImage` (x86-64).
 
 ## 🚀 Development
 

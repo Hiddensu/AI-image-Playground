@@ -48,10 +48,16 @@ AI-image-Playground 不是从零重写，而是在 [CookSleep/gpt_image_playgrou
 | macOS | Intel（x64） | `AI-image-Playground_0.1.0_macos_x64.dmg` |
 | Windows | x86-64 | `AI-image-Playground_0.1.0_windows_x64_setup.exe` |
 | Windows | arm64 | `AI-image-Playground_0.1.0_windows_arm64_setup.exe` |
+| Linux | x86-64（Debian / Ubuntu） | `AI-image-Playground_0.1.0_linux_x64.deb` |
+| Linux | x86-64（Fedora / RHEL / openSUSE） | `AI-image-Playground_0.1.0_linux_x64.rpm` |
+| Linux | x86-64（Arch / Manjaro） | `AI-image-Playground_0.1.0_linux_x64.pkg.tar.zst` |
+| Linux | x86-64（通用免安装） | `AI-image-Playground_0.1.0_linux_x64.AppImage` |
 
 > macOS 安装包为本地构建并 ad-hoc 签名，首次打开若提示「无法验证开发者」，请在「系统设置 → 隐私与安全性」中点击「仍要打开」，或执行 `xattr -dr com.apple.quarantine /Applications/AI-image-Playground.app`。
 >
 > Windows 安装包未做代码签名，SmartScreen 可能提示未知发布者，选择「更多信息 → 仍要运行」即可。
+>
+> Linux 安装包为 x86-64，依赖 GTK 3 与 WebKit2GTK 4.1（`.deb` / `.rpm` 会由包管理器自动安装）；`.deb` 用 `sudo apt install ./xxx.deb`，`.rpm` 用 `sudo dnf install ./xxx.rpm`，`.pkg.tar.zst` 用 `sudo pacman -U xxx.pkg.tar.zst`；AppImage 需先 `chmod +x` 再运行。
 
 ## 🔧 技术栈
 

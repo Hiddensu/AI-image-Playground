@@ -3,6 +3,7 @@
 ### 新增
 
 - **改名与品牌升级**：应用正式更名为 **AI-image-Playground**，版本号重置为 0.1.0；安装包、窗口标题、关于页、更新与反馈入口全部切换至全新品牌。
+- **Linux 安装包**：新增 x86-64 的 `.deb`、`.rpm`、`.pkg.tar.zst`（Arch）与 `.AppImage` 四种格式，覆盖 Debian/Ubuntu、Fedora/RHEL/openSUSE、Arch/Manjaro 及通用免安装场景。
 - **流水线生图**：多行批量任务，支持每行独立参考图与提示词、默认提示词一键填满、多参考图编号引用、并发动态调度，结果直接回填到对应行。
 - **提示词优化**：复用 Agent 文本模型配置，每行一键优化并直接覆盖提示词；未配置文本模型时自动隐藏按钮。
 - **提示词管理**：本地提示词库，单一分类 + 多标签，支持搜索、收藏、排序、新建/编辑/删除、一键替换与撤销、追加；内置 31 条电商图提示词。
@@ -28,6 +29,7 @@
 ### Added
 
 - **Rebrand**: renamed to **AI-image-Playground** with version reset to 0.1.0; installers, window title, About page, update and feedback links now use the new brand.
+- **Linux packages**: added x86-64 builds for `.deb`, `.rpm`, `.pkg.tar.zst` (Arch) and `.AppImage`, covering Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch/Manjaro and portable use.
 - **Pipeline generation**: multi-lane batch tasks with per-lane reference images and prompts, fill-all default prompt, numbered multi-image references, concurrent scheduling and per-lane results.
 - **Prompt optimization**: reuses the Agent text-model profile, one-click optimize per lane with in-place overwrite; button hidden when no text model is configured.
 - **Prompt library**: local library with category + tags, search, favorites, sorting, create/edit/delete, replace-with-undo and append; includes 31 e-commerce prompts.
