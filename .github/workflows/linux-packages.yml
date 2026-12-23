@@ -95,7 +95,7 @@ jobs:
             .PKGINFO usr
           bsdtar --uid 0 --gid 0 --uname root --gname root -cf - .PKGINFO .MTREE usr \
             | zstd -19 -T0 -q -c > "$RUNNER_TEMP/AI-image-Playground_${VERSION}_linux_x64.pkg.tar.zst"
-          tar --zstd -tvf "$RUNNER_TEMP/AI-image-Playground_${VERSION}_linux_x64.pkg.tar.zst" | head -20
+          tar --zstd -tvf "$RUNNER_TEMP/AI-image-Playground_${VERSION}_linux_x64.pkg.tar.zst" | sed -n '1,20p'
 
       - name: Collect artifacts
         run: |
