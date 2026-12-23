@@ -53,8 +53,9 @@ jobs:
           rpm -qpi "$B"/rpm/*.rpm
           rpm -qpR "$B"/rpm/*.rpm | sort
           file "$B"/appimage/*.AppImage
-          # AppImage 运行时可自解包检查内容
-          (cd "$RUNNER_TEMP" && mkdir -p appimage-check && cd appimage-check && "$B"/appimage/*.AppImage --appimage-extract >/dev/null && ls -la squashfs-root | head -20)
+          # AppImage 运行时可自解包检查内容（先转成绝对路径，后面会 cd）
+          APPIMAGE=$(realpath "$B"/appimage/*.AppImage)
+          (cd "$RUNNER_TEMP" && rm -rf appimage-check && mkdir -p appimage-check && cd appimage-check && "$APPIMAGE" --appimage-extract >/dev/null && ls -la squashfs-root | head -20)
 
       - name: Build pacman package (.pkg.tar.zst)
         run: |
