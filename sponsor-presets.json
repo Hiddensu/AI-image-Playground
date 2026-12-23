@@ -1,0 +1,430 @@
+{
+  "customProviders": [
+    {
+      "id": "custom-apimart",
+      "name": "APIMart",
+      "submit": {
+        "path": "images/generations",
+        "method": "POST",
+        "contentType": "json",
+        "body": {
+          "model": "$profile.model",
+          "prompt": "$prompt",
+          "size": "$params.size",
+          "quality": "$params.quality",
+          "output_format": "$params.output_format",
+          "output_compression": "$params.output_compression",
+          "moderation": "$params.moderation",
+          "n": "$params.n",
+          "background": "$params.background",
+          "image_urls": "$inputImages.dataUrls",
+          "mask_url": "$mask.dataUrl"
+        },
+        "taskIdPath": "data.0.task_id"
+      },
+      "poll": {
+        "path": "tasks/{task_id}",
+        "method": "GET",
+        "intervalSeconds": 5,
+        "statusPath": "data.status",
+        "successValues": ["completed"],
+        "failureValues": ["failed"],
+        "errorPath": "data.error.message",
+        "result": {
+          "imageUrlPaths": ["data.result.images.*.url.*"],
+          "b64JsonPaths": []
+        }
+      },
+      "modelOverrides": [
+        {
+          "models": ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare"],
+          "capabilityRules": [
+            { "params": { "n": { "max": 4 } } },
+            { "when": { "output_format": "svg" }, "params": { "n": { "max": 1 } } }
+          ],
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.size",
+              "quality": "$params.quality",
+              "output_format": "$params.output_format",
+              "output_compression": "$params.output_compression",
+              "moderation": "$params.moderation",
+              "n": "$params.n",
+              "background": "$params.background",
+              "image_urls": "$inputImages.dataUrls",
+              "mask_url": "$mask.dataUrl",
+              "complexity": "$params.complexity",
+              "svg": "$params.svg",
+              "frame_count": "$params.frame_count",
+              "frame_duration_ms": "$params.frame_duration_ms"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gpt-image-2.6-ext"],
+          "disabledParameterValues": { "output_format": ["svg"] },
+          "capabilityRules": [
+            { "params": { "input_image_count": { "max": 16 }, "n": { "max": 1 } } },
+            { "when": { "output_format": "gif" }, "params": { "input_image_count": { "max": 0 } } }
+          ],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "16:9", "9:16", "21:9"],
+            "resolutions": ["1K", "2K", "4K"]
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.aspect_ratio",
+              "resolution": "$resolution.lower",
+              "quality": "$params.quality",
+              "output_format": "$params.output_format",
+              "complexity": "$params.complexity",
+              "n": "$params.n",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gpt-image-2", "gpt-image-2-ext"],
+          "capabilityRules": [
+            { "params": { "input_image_count": { "max": 15 }, "n": { "max": 1 } } }
+          ],
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.size",
+              "n": "$params.n",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gpt-image-2-official"],
+          "capabilityRules": [
+            { "params": { "n": { "max": 4 } } }
+          ],
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.size",
+              "quality": "$params.quality",
+              "output_format": "$params.output_format",
+              "output_compression": "$params.output_compression",
+              "moderation": "$params.moderation",
+              "n": "$params.n",
+              "image_urls": "$inputImages.urls",
+              "mask_url": "$mask.dataUrl"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst"],
+          "capabilityRules": [
+            { "params": { "n": { "max": 4 } } }
+          ],
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.size",
+              "quality": "$params.quality",
+              "output_format": "$params.output_format",
+              "output_compression": "$params.output_compression",
+              "moderation": "$params.moderation",
+              "n": "$params.n",
+              "background": "$params.background",
+              "image_urls": "$inputImages.urls",
+              "mask_url": "$mask.dataUrl"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gpt-image-2.5-ext"],
+          "capabilityRules": [
+            { "params": { "n": { "max": 4 } } }
+          ],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"],
+            "resolutions": ["1K", "2K", "4K"]
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.aspect_ratio",
+              "n": "$params.n",
+              "image_urls": "$inputImages.dataUrls",
+              "resolution": "$resolution.upper"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gemini-nano-banana-2.1"],
+          "capabilityRules": [
+            { "params": { "input_image_count": { "max": 16 }, "n": { "max": 4 } } }
+          ],
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.aspect_ratio",
+              "resolution": "$resolution.upper",
+              "n": "$params.n",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gemini-nano-banana-2.1-ext"],
+          "capabilityRules": [
+            { "params": { "input_image_count": { "max": 16 }, "n": { "max": 1 } } }
+          ],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9", "1:4", "4:1", "1:8", "8:1"],
+            "resolutions": ["1K", "2K", "4K"]
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.aspect_ratio",
+              "resolution": "$resolution.upper",
+              "n": "$params.n",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gemini-3.1-flash-image-preview", "gemini-3.1-flash-image-preview-official", "nano-banana-2", "nano-banana-2-ext"],
+          "capabilityRules": [
+            { "params": { "n": { "max": 1 } } }
+          ],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9", "1:4", "4:1", "1:8", "8:1"],
+            "resolutions": ["1K", "0.5K", "2K", "4K"]
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.aspect_ratio",
+              "resolution": "$resolution.upper",
+              "n": "$params.n",
+              "google_search": "$params.google_search",
+              "google_image_search": "$params.image_search",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gemini-3-pro-image-preview", "gemini-3-pro-image-preview-official", "nano-banana-pro", "nano-banana-pro-ext"],
+          "capabilityRules": [
+            { "params": { "n": { "max": 1 } } }
+          ],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"],
+            "resolutions": ["1K", "2K", "4K"]
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.aspect_ratio",
+              "resolution": "$resolution.upper",
+              "n": "$params.n",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["gemini-2.5-flash-image-preview", "gemini-2.5-flash-image-preview-official", "nano-banana", "nano-banana-ext"],
+          "capabilityRules": [
+            { "params": { "input_image_count": { "max": 14 }, "n": { "max": 1 } } }
+          ],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"],
+            "resolutions": ["1K"]
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.aspect_ratio",
+              "resolution": "$resolution.upper",
+              "n": "$params.n",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["seedream-5-5"],
+          "capabilityRules": [
+            { "params": { "n": { "max": 1 } } }
+          ],
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "size": "$params.size",
+              "background": "$params.background",
+              "output_format": "$params.output_format",
+              "watermark": "$params.watermark",
+              "image_urls": "$inputImages.dataUrls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["grok-imagine-image-2.0"],
+          "capabilityRules": [
+            { "params": { "input_image_count": { "max": 3 }, "n": { "max": 10 } } }
+          ],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "9:19.5", "19.5:9", "9:20", "20:9", "1:2", "2:1"],
+            "resolutions": ["1K", "2K"]
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "aspect_ratio": "$params.aspect_ratio",
+              "resolution": "$resolution.lower",
+              "n": "$params.n",
+              "quality": "$params.quality"
+            },
+            "taskIdPath": "data.0.task_id",
+            "omitValues": { "$params.quality": ["auto"] }
+          },
+          "editSubmit": {
+            "path": "images/generations",
+            "contentType": "json",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "aspect_ratio": "$params.aspect_ratio",
+              "resolution": "$resolution.lower",
+              "n": "$params.n",
+              "image_urls": "$inputImages.urls"
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        },
+        {
+          "models": ["grok-imagine-1.5-apimart", "grok-imagine-1.5-ext"],
+          "imageSize": {
+            "mode": "aspect-ratio",
+            "ratios": ["auto", "1:1", "16:9", "9:16", "3:2", "2:3"],
+            "resolutions": []
+          },
+          "submit": {
+            "path": "images/generations",
+            "body": {
+              "model": "$profile.model",
+              "prompt": "$prompt",
+              "n": "$params.n",
+              "size": "$params.aspect_ratio",
+              "image_urls": "$inputImages.urls"
+            },
+            "omitValues": {
+              "$params.aspect_ratio": ["auto"]
+            },
+            "taskIdPath": "data.0.task_id"
+          }
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "gpt_image_playground-default-openai",
+      "name": "默认",
+      "provider": "openai",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-image-2.6-sunburst",
+      "apiMode": "images",
+      "isDefault": true
+    },
+    {
+      "id": "apimart",
+      "name": "APIMart",
+      "description": "[APIMart](https://go.apimart.ai/gh-gpt_image_playground) 是专注 AI 图片/视频生成的低价 API 平台，GPT-Image-2 低至 $0.006/张，1 美元可出图 160+ 张。图片、视频一套异步 API 通吃，提交任务拿 ID、回调取结果，跑批万张不超时、换模型不改代码。按量付费、无月费，通过[此注册链接](https://go.apimart.ai/gh-gpt_image_playground)注册即可开用。",
+      "provider": "custom-apimart",
+      "baseUrl": "https://api.apimart.ai/v1",
+      "model": "gpt-image-2.6-sunburst, gpt-image-2.6-flare, gemini-nano-banana-2.1, seedream-5-5, grok-imagine-image-2.0",
+      "apiMode": "images"
+    },
+    {
+      "id": "moyuu-ai",
+      "name": "摸鱼 AI",
+      "description": "[摸鱼 AI](https://moyuu.cc/register?aff=z95r)，让 AI API 接入更简单。明码标价，充值 1:1，支持 GPT、Claude、Gemini 等主流模型，重新定义「便宜 · 稳定 · 高速」",
+      "provider": "openai",
+      "baseUrl": "https://long.moyuu.cc/v1",
+      "model": "gpt-image-2",
+      "apiMode": "images"
+    },
+    {
+      "id": "jucodex",
+      "name": "JuCodex",
+      "description": "[JuCodex](https://jucodex.com/register?aff=3JDW) 为企业级用户打造的高可用、低延迟、极致性价比的中转站，提供 Codex、Claude Code、Grok 等主流大模型中转服务，新用户注册送 3 元（QQ 邮箱），永久承诺 0 水 0 替、模型 100% 保真。[生图工作台](https://image.jucodex.com)",
+      "provider": "new-api",
+      "baseUrl": "https://alb.jucodex.com",
+      "model": "gpt-image-2.6-sunburst",
+      "apiMode": "images"
+    },
+    {
+      "id": "marucode",
+      "name": "MaruCode",
+      "description": "[MaruCode](https://api.muteki.site/register?aff=CookSleep&promo=CookSleep) 是一家偶尔做做慈善的小破站 API，自营号池，主要提供 OpenAI、Anthropic、GPT Image 等主流模型，支持 Websocket 协议，明码标价(OAI 0.3x, A÷ 1.7x)，透明汇率(1:1)，[新用户注册送 1 刀](https://api.muteki.site/register?aff=CookSleep&promo=CookSleep)。[生图工作台🖼️](https://images-2.muteki.site)",
+      "provider": "openai",
+      "baseUrl": "https://api.muteki.site",
+      "model": "gpt-image-2.5-sunburst",
+      "apiMode": "images",
+      "transparentBackgroundMethod": "local"
+    },
+    {
+      "id": "sublyx",
+      "name": "Sublyx",
+      "description": "[Sublyx](https://api.sublyx.net/register?aff=U62PAZERCHEA) 是一家稳定高效的 AI API 聚合网关，支持 OpenAI、Claude、Grok、Codex、gpt-image-2 等主流模型，兼容 OpenAI SDK、Claude Code、Codex、Cherry Studio 等常用工具。通过[链接注册](https://api.sublyx.net/register?aff=U62PAZERCHEA)并使用优惠码 `IMG2`，可额外领取 10 刀额度。[生图工作台](https://img2.icedit.ai)",
+      "provider": "new-api",
+      "baseUrl": "https://api.sublyx.net",
+      "model": "gpt-image-2.6-sunburst, gpt-image-2.6-flare, gemini-nano-banana-3",
+      "apiMode": "images"
+    }
+  ]
+}

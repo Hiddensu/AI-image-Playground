@@ -1,0 +1,425 @@
+import { useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { t, translateMessage, useLanguage } from '../lib/i18n'
+import type { TaskParams } from '../types'
+import type { SizePolicy } from '../domain/image'
+import { SIZE_PATTERN, SIZE_RATIOS, parseRatio } from '../lib/size'
+import { useDialogLayer } from '../hooks/useDialogLayer'
+import { useLongPress } from '../hooks/useLongPress'
+import { CloseIcon, InfoCircleIcon } from './icons'
+import { TooltipButton } from './TooltipButton'
+import ViewportTooltip from './ViewportTooltip'
+
+const TOOLTIP_CLASS = 'w-max max-w-[min(16rem,calc(100vw-1rem))] text-center'
+
+interface Props {
+  currentSize: string
+  onSelect: (params: Partial<TaskParams>) => void
+  onClose: () => void
+  /** 不能使用自动尺寸的原因；设置后“自动”置灰 */
+  autoDisabledReason?: string
+  resolveSizeSelection: (params: Partial<TaskParams>, selecting?: 'ratio' | 'tier') => { params: Partial<TaskParams>; error?: string }
+  sizePolicy: SizePolicy
+  currentRatio?: string
+  currentResolution?: string
+}
+
+type Mode = 'auto' | 'ratio' | 'resolution'
+
+function findPresetForSize(sizePolicy: SizePolicy, size: string) {
+  if (sizePolicy.mode !== 'pixels') return null
+  const pixels = sizePolicy.normalizePixels(size)
+  for (const tier of sizePolicy.resolutions) {
+    for (const ratio of sizePolicy.ratios) {
+      if (sizePolicy.ratioToPixels(tier, ratio) === pixels) return { tier, ratio }
+    }
+  }
+  return null
+}
+
+export default function SizePickerModal({ currentSize, onSelect, onClose, autoDisabledReason, resolveSizeSelection, sizePolicy, currentRatio, currentResolution }: Props) {
+  useLanguage()
+  const hasDialogRoot = typeof document !== 'undefined' && Boolean(document.getElementById('app-dialogs'))
+  const layer = useDialogLayer(onClose, 'app-dialogs', hasDialogRoot)
+
+  const modalRef = useRef<HTMLDivElement>(null)
+  const mouseDownTargetRef = useRef<EventTarget | null>(null)
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    mouseDownTargetRef.current = e.target
+  }
+
+  const handleMouseUp = (e: React.MouseEvent) => {
+    const mouseDownTarget = mouseDownTargetRef.current
+    const mouseUpTarget = e.target
+
+    if (
+      modalRef.current &&
+      mouseDownTarget &&
+      !modalRef.current.contains(mouseDownTarget as Node) &&
+      mouseUpTarget &&
+      !modalRef.current.contains(mouseUpTarget as Node)
+    ) {
+      onClose()
+    }
+    mouseDownTargetRef.current = null
+  }
+
+  const tieredAuto = sizePolicy.mode === 'seedream'
+  const tierGrid = sizePolicy.resolutionChoices.length === 4 ? 'grid-cols-4' : 'grid-cols-3'
+  const autoTier = tieredAuto && sizePolicy.resolutionChoices.includes(currentSize) ? currentSize : undefined
+  const savedRatio = tieredAuto && currentRatio && !['auto', 'custom'].includes(currentRatio) ? currentRatio : undefined
+  const currentPreset = findPresetForSize(sizePolicy, currentSize)
+  const [mode, setMode] = useState<Mode>(() => {
+    if (autoTier) return 'auto'
+    if (!currentSize || currentSize === 'auto') return autoDisabledReason ? 'ratio' : 'auto'
+    return currentPreset || savedRatio ? 'ratio' : 'resolution'
+  })
+  const [tier, setTier] = useState(
+    currentPreset?.tier ?? (tieredAuto && currentResolution && sizePolicy.resolutionChoices.includes(currentResolution) ? currentResolution : undefined)
+    ?? autoTier ?? sizePolicy.defaultResolution ?? '1K',
+  )
+  // 常用比例直接展示，其他比例可通过自定义输入。
+  const presetRatios = sizePolicy.mode === 'pixels' ? sizePolicy.ratios : SIZE_RATIOS.map((item) => item.value)
+  const [ratio, setRatio] = useState(savedRatio ? presetRatios.includes(savedRatio) ? savedRatio : 'custom' : currentPreset?.ratio ?? (autoDisabledReason ? '4:3' : '1:1'))
+  const [customRatio, setCustomRatio] = useState(savedRatio ?? '16:9')
+  const currentPixels = currentSize.match(SIZE_PATTERN)
+  const [customW, setCustomW] = useState(currentPixels?.[1] ?? '1024')
+  const [customH, setCustomH] = useState(currentPixels?.[2] ?? '1024')
+
+  const [disabledHint, setDisabledHint] = useState<string | null>(null)
+  const longPress = useLongPress()
+
+  const activeRatio = ratio === 'custom' ? customRatio : ratio
+  const parsedCustomRatio = parseRatio(customRatio)
+  const customRatioValid = ratio !== 'custom' || Boolean(parsedCustomRatio)
+  const customRatioClamped = Boolean(
+    ratio === 'custom' &&
+    parsedCustomRatio &&
+    Math.max(parsedCustomRatio.width, parsedCustomRatio.height) / Math.min(parsedCustomRatio.width, parsedCustomRatio.height) > sizePolicy.maxAspectRatio,
+  )
+
+  const width = parseInt(customW, 10)
+  const height = parseInt(customH, 10)
+  const customSize = Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0 ? `${width}x${height}` : ''
+  const previewSize = mode === 'auto' ? (tieredAuto ? tier : 'auto')
+    : mode === 'ratio' ? sizePolicy.ratioToPixels(tier, activeRatio) : sizePolicy.normalizePixels(customSize)
+
+  function resolveSelection(size: string, aspect?: string, resolution?: string, selecting?: 'ratio' | 'tier') {
+    if (!tieredAuto) return resolveSizeSelection({ size })
+    if (aspect === 'auto' || aspect && sizePolicy.ratios.includes(aspect)) {
+      return resolveSizeSelection({ size, aspect_ratio: aspect, resolution }, selecting)
+    }
+    return resolveSizeSelection({ size, aspect_ratio: 'custom', resolution: undefined }, selecting)
+  }
+
+  function ratioReason(resolution: string, aspect: string, selecting: 'ratio' | 'tier') {
+    const size = sizePolicy.ratioToPixels(resolution, aspect)
+    return size ? resolveSelection(size, aspect, resolution, selecting).error : t('sizePickerModal.invalidSize')
+  }
+
+  const selection = resolveSelection(previewSize, mode === 'auto' ? 'auto' : mode === 'ratio' ? activeRatio : undefined, tier, mode === 'resolution' ? undefined : 'ratio')
+  const previewError = previewSize ? selection.error : undefined
+
+  const isClamped = previewSize && (mode === 'ratio' && ratio === 'custom' && customRatioClamped
+    || mode === 'resolution' && customSize !== previewSize)
+  const candidateRatios = [...new Set([...presetRatios, customRatio, ...sizePolicy.ratios])]
+
+  function sizeButton(key: string, reason: string | undefined, className: string, onClick: () => void, children: ReactNode = key) {
+    const disabled = Boolean(reason)
+    const show = () => setDisabledHint(key)
+    const hide = () => setDisabledHint(null)
+    return (
+      <button
+        key={key}
+        type="button"
+        aria-disabled={disabled}
+        className={`${className} aria-disabled:cursor-not-allowed aria-disabled:opacity-40`}
+        {...disabled && {
+          ...longPress.bind(show, { onCancel: hide }),
+          onMouseEnter: show,
+          // 触屏松手时也会触发 pointerleave，气泡保留到下次点按。
+          onPointerLeave: (event: React.PointerEvent) => {
+            if (event.pointerType !== 'touch') hide()
+          },
+          onFocus: show,
+          onBlur: hide,
+        }}
+        onClick={() => {
+          if (disabled) {
+            show()
+            return
+          }
+          onClick()
+        }}
+      >
+        {children}
+        {reason && (
+          <ViewportTooltip visible={disabledHint === key} onDismiss={hide} className={TOOLTIP_CLASS}>
+            {translateMessage(reason)}
+          </ViewportTooltip>
+        )}
+      </button>
+    )
+  }
+
+  const changeMode = (next: Mode) => {
+    setDisabledHint(null)
+    if (next === 'auto' && tieredAuto) {
+      const auto = resolveSelection(tier, 'auto', tier, 'ratio')
+      if (auto.params.resolution) setTier(auto.params.resolution)
+    }
+    setMode(next)
+  }
+
+  const applySize = () => {
+    if (!previewSize || previewError) return
+    onSelect(selection.params)
+    onClose()
+  }
+
+  const buttonClass = (active: boolean) => {
+    return `rounded-xl border px-3 py-2 text-sm transition ${active
+      ? 'border-blue-400 bg-tint-blue text-tone-blue dark:border-blue-500/50'
+      : 'btn-secondary'
+    }`
+  }
+
+  const content = (
+    <div
+      data-no-drag-select
+      className="modal-shell z-[70]"
+      onMouseDown={handleMouseDown}
+      onMouseUp={handleMouseUp}
+    >
+      <div className="modal-backdrop" />
+      <div
+        ref={modalRef}
+        className="relative z-10 w-full max-w-md modal-panel p-5 animate-modal-in"
+      >
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h3 className="text-base font-bold text-fg">{t('sizePickerModal.imageSize')}</h3>
+            <p className="mt-1 text-xs text-fg-faint">{t('sizePickerModal.current')}{currentSize || 'auto'}</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="modal-close"
+            aria-label={t('common.close')}
+          >
+            <CloseIcon className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="space-y-6">
+          <div className="flex rounded-xl bg-fill p-1">
+            {sizeButton(
+              'auto',
+              autoDisabledReason,
+              `flex-1 rounded-lg py-1.5 text-sm font-medium transition ${mode === 'auto' ? 'raised text-fg' : autoDisabledReason ? 'text-fg-muted' : 'text-fg-muted hover:text-fg-body'}`,
+              () => changeMode('auto'),
+              tieredAuto ? t('sizePickerModal.autoAspectRatio') : t('common.auto'),
+            )}
+            <button
+              onClick={() => changeMode('ratio')}
+              className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition ${mode === 'ratio' ? 'raised text-fg' : 'text-fg-muted hover:text-fg-body'}`}
+            >
+              {t('sizePickerModal.aspectRatio')}
+            </button>
+            <button
+              onClick={() => changeMode('resolution')}
+              className={`flex-1 rounded-lg py-1.5 text-sm font-medium transition ${mode === 'resolution' ? 'raised text-fg' : 'text-fg-muted hover:text-fg-body'}`}
+            >
+              {t('sizePickerModal.customWidthAndHeight')}
+            </button>
+          </div>
+
+          <div className="h-[380px] max-h-[55vh] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 dark:scrollbar-thumb-white/10 pr-1 -mr-1 pb-2">
+            {mode === 'auto' && (
+              <div className="flex h-full animate-fade-in items-center justify-center pt-8 pb-4 text-center">
+                <div>
+                  <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-tint-blue text-blue-500">
+                    <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                  <h4 className="text-sm font-medium text-fg">{tieredAuto ? t('sizePickerModal.autoAspectRatio') : t('sizePickerModal.autoSize')}</h4>
+                  {tieredAuto && (
+                    <div className={`mt-4 grid ${tierGrid} gap-2`}>
+                      {sizePolicy.resolutionChoices.map((item) => {
+                        const reason = resolveSelection(item, 'auto', item, 'tier').error
+                        return sizeButton(item, reason, buttonClass(tier === item), () => setTier(item))
+                      })}
+                    </div>
+                  )}
+                  <p className="mt-2 text-xs text-fg-faint leading-relaxed">
+                    {tieredAuto ? t('sizePickerModal.setAResolutionTierAndLetThe') : t('sizePickerModal.omitSpecificResolutionParameters')}
+                    {!tieredAuto && (
+                      <>
+                        <br />
+                        {t('sizePickerModal.letTheModelChooseTheImageSize')}
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {mode === 'ratio' && (
+              <div className="space-y-5 animate-fade-in">
+                <section>
+                  <div className="mb-2 text-xs font-medium text-fg-faint">{t('sizePickerModal.baseResolution')}</div>
+                  <div className={`grid ${tierGrid} gap-2`}>
+                    {sizePolicy.resolutionChoices.map((item) => {
+                      const currentReason = ratioReason(item, activeRatio, 'tier')
+                      const alternative = currentReason ? candidateRatios.find((aspect) => aspect !== 'auto' && aspect !== activeRatio && !ratioReason(item, aspect, 'tier')) : undefined
+                      const reason = sizePolicy.codexCliSize && !sizePolicy.resolutions.includes(item) ? t('sizePickerModal.codexCliDoesNotSupportResolutionsAbove') : alternative ? undefined : currentReason
+                      return sizeButton(item, reason, buttonClass(tier === item), () => {
+                        setTier(item)
+                        if (!alternative) return
+                        if (presetRatios.includes(alternative)) setRatio(alternative)
+                        else {
+                          setRatio('custom')
+                          setCustomRatio(alternative)
+                        }
+                      })
+                    })}
+                  </div>
+                </section>
+
+                <section>
+                  <div className="mb-2 text-xs font-medium text-fg-faint">{t('sizePickerModal.aspectRatio2')}</div>
+                  <div className="grid grid-cols-4 gap-2">
+                    {presetRatios.map((aspect) => {
+                      const [w, h] = aspect.split(':').map(Number)
+                      const isHorizontal = w > h
+                      const isSquare = w === h
+                      const reason = ratioReason(tier, aspect, 'ratio')
+                      return sizeButton(
+                        aspect,
+                        reason,
+                        `${buttonClass(ratio === aspect)} flex flex-col items-center justify-center gap-1.5 !py-2.5`,
+                        () => setRatio(aspect),
+                        <>
+                          <div className="flex h-5 w-5 items-center justify-center">
+                            <div
+                              className="border-[1.5px] border-current rounded-[3px] opacity-60"
+                              style={{
+                                width: isHorizontal || isSquare ? '100%' : `${(w / h) * 100}%`,
+                                height: !isHorizontal || isSquare ? '100%' : `${(h / w) * 100}%`,
+                              }}
+                            />
+                          </div>
+                          <span className="text-xs">{aspect}</span>
+                        </>,
+                      )
+                    })}
+                    <button className={`${buttonClass(ratio === 'custom')} col-span-4`} onClick={() => setRatio('custom')}>
+                      {t('sizePickerModal.customAspectRatio')}
+                    </button>
+                  </div>
+                </section>
+
+                {ratio === 'custom' && (
+                  <div className="block animate-fade-in">
+                    <span className="mb-2 block text-xs font-medium text-fg-faint">{t('sizePickerModal.enterCustomAspectRatio')}</span>
+                    <input
+                      aria-label={t('sizePickerModal.enterCustomAspectRatio')}
+                      value={customRatio}
+                      onChange={(e) => setCustomRatio(e.target.value)}
+                      placeholder={t('sizePickerModal.eG542391')}
+                      className={`w-full rounded-xl border px-3 py-2 text-sm text-fg-body outline-none transition ${
+                        customRatioValid
+                          ? 'border-transparent bg-fill focus:border-focus-line'
+                          : 'border-red-300 bg-white/60 focus:border-red-400 dark:border-red-500/40 dark:bg-white/[0.03]'
+                      }`}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {mode === 'resolution' && (
+              <div className="space-y-5 animate-fade-in">
+                <section>
+                  <div className="mb-4 text-xs font-medium text-fg-faint">{t('sizePickerModal.enterPixelDimensions')}</div>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1">
+                      <span className="mb-1.5 block text-xs text-fg-muted">{t('sizePickerModal.width')}</span>
+                      <input
+                        type="number"
+                        aria-label={t('sizePickerModal.width')}
+                        value={customW}
+                        onChange={(e) => setCustomW(e.target.value)}
+                        className="input-field w-full px-3 py-2 text-sm"
+                        placeholder={t('sizePickerModal.eG1024')}
+                      />
+                    </div>
+                    <div className="mt-5 text-fg-disabled">
+                      <CloseIcon className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1">
+                      <span className="mb-1.5 block text-xs text-fg-muted">{t('sizePickerModal.height')}</span>
+                      <input
+                        type="number"
+                        aria-label={t('sizePickerModal.height')}
+                        value={customH}
+                        onChange={(e) => setCustomH(e.target.value)}
+                        className="input-field w-full px-3 py-2 text-sm"
+                        placeholder={t('sizePickerModal.eG1024')}
+                      />
+                    </div>
+                  </div>
+                </section>
+                <div className="rounded-xl border border-transparent bg-fill p-3 text-xs text-fg-secondary">
+                  <div className="flex items-start gap-2">
+                    <InfoCircleIcon className="mt-[2px] h-4 w-4 flex-shrink-0 text-blue-500" />
+                    <div className="whitespace-pre-line leading-relaxed">{translateMessage(sizePolicy.limitText)}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl bg-fill-subtle px-4 py-3">
+            <div className="text-xs text-fg-faint">{t('sizePickerModal.willUse')}</div>
+            <div className="mt-1 flex items-center gap-2">
+              <span className="font-mono text-lg font-semibold text-fg">
+                {previewSize ? selection.params.size : t('sizePickerModal.invalidSize')}
+              </span>
+              {isClamped && (
+                <TooltipButton
+                  showOnClick
+                  tooltip={t('sizePickerModal.theImageSizeWasAdjustedToFit')}
+                  tooltipClassName={`${TOOLTIP_CLASS} whitespace-pre-line`}
+                  className="text-yellow-500 cursor-pointer"
+                >
+                  <InfoCircleIcon className="w-5 h-5" />
+                </TooltipButton>
+              )}
+            </div>
+            {previewError && <p className="mt-1 text-xs text-red-500" role="status">{translateMessage(previewError)}</p>}
+          </div>
+        </div>
+
+        <div className="mt-5 flex gap-2">
+          <button
+            onClick={onClose}
+            className="btn-secondary flex-1 rounded-xl px-4 py-2.5 text-sm"
+          >
+            {t('common.cancel')}
+          </button>
+          <button
+            onClick={applySize}
+            disabled={!previewSize || Boolean(previewError)}
+            className="flex-1 rounded-xl btn-primary px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t('sizePickerModal.confirm')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  return hasDialogRoot ? createPortal(content, layer) : content
+}
