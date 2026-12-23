@@ -19,3 +19,12 @@ export function writeLocal(key: string, value: string) {
     console.warn(`保存本地记录失败（${key}）：`, err)
   }
 }
+
+export function removeLocal(key: string) {
+  try {
+    if (isTauri) tauriStorage.removeItem(key)
+    else if (typeof localStorage !== 'undefined') localStorage.removeItem(key)
+  } catch (err) {
+    console.warn(`删除本地记录失败（${key}）：`, err)
+  }
+}

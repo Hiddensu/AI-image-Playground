@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest'
 import {
   compareVersions,
   extractReleaseNotes,
+  IGNORED_RELEASE_KEY,
   isReleaseCacheFresh,
+  LEGACY_RELEASE_LOCAL_KEYS,
   MANUAL_CHECK_MIN_INTERVAL_MS,
   mergeReleasePage,
   parseReleaseCache,
   parseReleasePage,
+  RELEASE_CACHE_KEY,
   RELEASE_CACHE_TTL_MS,
+  RELEASE_REPO,
   RELEASES_PER_PAGE,
   shouldShowUpdate,
   stripReleaseHeading,
@@ -245,5 +249,16 @@ describe('extractReleaseNotes', () => {
 
     const plain = '- 无标题的历史发布说明。'
     expect(extractReleaseNotes(plain, '0.9.11', 'en')).toBe(plain)
+  })
+})
+
+describe('更新缓存的本地键', () => {
+  it('按仓库隔离，避免沿用旧仓库的版本列表与忽略记录', () => {
+    expect(RELEASE_REPO).toBe('Hiddensu/AI-image-Playground')
+    expect(RELEASE_CACHE_KEY).toContain(RELEASE_REPO)
+    expect(IGNORED_RELEASE_KEY).toContain(RELEASE_REPO)
+    expect(RELEASE_CACHE_KEY).not.toBe('release-cache-v1')
+    expect(IGNORED_RELEASE_KEY).not.toBe('ignored-release-version')
+    expect(LEGACY_RELEASE_LOCAL_KEYS).toEqual(['release-cache-v1', 'ignored-release-version'])
   })
 })

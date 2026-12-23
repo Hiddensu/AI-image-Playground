@@ -1,6 +1,6 @@
 //! 数据目录的位置：默认为安装目录下的 data/（开发版为 src-tauri/dev-data/），可在设置中更改。
 //! macOS 应用包的安装目录是包内的 Contents/MacOS/，覆盖安装会连同旧包一起删除，所以 macOS 固定使用
-//! 用户目录 ~/Library/Application Support/com.cooksleep.gpt-image-playground（与 tauri.conf.json 的 identifier 一致）
+//! 用户目录 ~/Library/Application Support/com.hiddensu.ai-image-playground（与 tauri.conf.json 的 identifier 一致）
 //! 作为基目录，数据在其中仍是 data/ 子目录，重新安装或升级都不会丢失。
 //! 更改后的位置写在基目录的 data-dir 文件中：一行路径，UTF-8；
 //! 安装在可移动设备上且与安装目录同盘时省略盘符（以 \ 开头），U 盘换了盘符也能找到；其他情况写完整路径。
@@ -77,6 +77,12 @@ fn notice(
     })
 }
 
+/// 应用包标识：与 tauri.conf.json 的 identifier 一致。更名前的上游标识见 LEGACY_BUNDLE_ID
+pub(crate) const BUNDLE_ID: &str = "com.hiddensu.ai-image-playground";
+/// 更名前沿用上游的标识。与旧版 app 同时安装时 Launchpad 会因标识相同而不显示新图标，因此改为新标识并迁移数据
+#[cfg(target_os = "macos")]
+const LEGACY_BUNDLE_ID: &str = "com.cooksleep.gpt-image-playground";
+
 /// macOS 的稳定基目录：~/Library/Application Support/<bundle identifier>
 #[cfg(target_os = "macos")]
 fn mac_app_support_dir() -> Option<PathBuf> {
@@ -88,8 +94,60 @@ fn mac_app_support_dir() -> Option<PathBuf> {
         PathBuf::from(home)
             .join("Library")
             .join("Application Support")
-            .join("com.cooksleep.gpt-image-playground"),
+            .join(BUNDLE_ID),
     )
+}
+
+/// 首次以新标识启动时，把旧标识名下的数据目录、WebKit 存储（IndexedDB / localStorage 的历史与设置）和 HTTP 存储搬到新标识下。
+/// 新目录已有内容时不动，避免覆盖用户已经写入的新数据；旧版 app 如仍保留，会用旧目录重新创建空白数据
+#[cfg(target_os = "macos")]
+fn migrate_legacy_bundle_id() {
+    let Some(home) = std::env::var_os("HOME").filter(|value| !value.is_empty()) else {
+        return;
+    };
+    migrate_legacy_bundle_id_in(Path::new(&home));
+}
+
+/// 迁移旧标识数据的实际逻辑，home 为传入的用户主目录（便于测试）
+#[cfg(target_os = "macos")]
+fn migrate_legacy_bundle_id_in(home: &Path) {
+    let library = home.join("Library");
+    let pairs = [
+        ("Application Support", "Application Support"),
+        ("WebKit", "WebKit"),
+        ("HTTPStorages", "HTTPStorages"),
+    ];
+    for (old_parent, new_parent) in pairs {
+        let from = library.join(old_parent).join(LEGACY_BUNDLE_ID);
+        let to = library.join(new_parent).join(BUNDLE_ID);
+        if !from.is_dir() {
+            continue;
+        }
+        // 新目录已有文件：已经迁移过或用户已在新标识下使用，跳过
+        let has_content = fs::read_dir(&to).is_ok_and(|mut entries| entries.next().is_some());
+        if has_content {
+            continue;
+        }
+        // 空目录：删掉后直接改名
+        if to.exists() {
+            let _ = fs::remove_dir(&to);
+        }
+        if let Some(parent) = to.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        // 同一卷直接改名；跨卷等改名失败时退回递归复制
+        match fs::rename(&from, &to).or_else(|_| copy_tree(&from, &to)) {
+            Ok(()) => eprintln!(
+                "[data-dir] 已迁移旧版数据 {} -> {}",
+                from.display(),
+                to.display()
+            ),
+            Err(err) => {
+                let _ = fs::remove_dir_all(&to);
+                eprintln!("[data-dir] 迁移旧版数据失败（{}）：{err}", from.display());
+            }
+        }
+    }
 }
 
 /// 发布版为 exe 所在目录（macOS 为用户目录中的固定位置，不放在 .app 包内）；debug 构建（含 tauri dev）为 src-tauri/
@@ -493,6 +551,9 @@ fn copy_tree(from: &Path, to: &Path) -> io::Result<()> {
 
 /// 启动时最先调用
 pub fn prepare() {
+    // 数据目录与语言缓存都位于基目录下，须先迁移旧标识的数据
+    #[cfg(target_os = "macos")]
+    migrate_legacy_bundle_id();
     i18n::init_from_saved();
     let Ok(base) = base_dir() else {
         return;

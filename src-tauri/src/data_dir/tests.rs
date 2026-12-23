@@ -15,6 +15,47 @@ fn base_with_data() -> (tempfile::TempDir, PathBuf) {
     (root, data)
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn migrates_legacy_bundle_id_data_once() {
+    let home = tempfile::tempdir().unwrap();
+    let library = home.path().join("Library");
+    let old_support = library.join("Application Support").join(LEGACY_BUNDLE_ID);
+    fs::create_dir_all(old_support.join("data").join("images")).unwrap();
+    fs::write(old_support.join("data").join("data.db"), b"db").unwrap();
+    fs::write(old_support.join("data").join("images").join("a.png"), b"png").unwrap();
+    let old_webkit = library.join("WebKit").join(LEGACY_BUNDLE_ID);
+    fs::create_dir_all(old_webkit.join("WebsiteData").join("IndexedDB")).unwrap();
+    fs::write(old_webkit.join("WebsiteData").join("IndexedDB").join("img"), b"idb").unwrap();
+
+    migrate_legacy_bundle_id_in(home.path());
+
+    let new_support = library.join("Application Support").join(BUNDLE_ID);
+    assert_eq!(fs::read(new_support.join("data").join("data.db")).unwrap(), b"db");
+    assert_eq!(fs::read(new_support.join("data").join("images").join("a.png")).unwrap(), b"png");
+    let new_webkit = library.join("WebKit").join(BUNDLE_ID);
+    assert_eq!(fs::read(new_webkit.join("WebsiteData").join("IndexedDB").join("img")).unwrap(), b"idb");
+    assert!(!old_support.exists());
+    assert!(!old_webkit.exists());
+
+    // 新目录已有内容时不再覆盖（旧目录重新出现，如旧版 app 又启动过）
+    fs::create_dir_all(old_support.join("data")).unwrap();
+    fs::write(old_support.join("data").join("data.db"), b"stale").unwrap();
+    fs::write(new_support.join("data").join("data.db"), b"new").unwrap();
+    migrate_legacy_bundle_id_in(home.path());
+    assert_eq!(fs::read(new_support.join("data").join("data.db")).unwrap(), b"new");
+    assert_eq!(fs::read(old_support.join("data").join("data.db")).unwrap(), b"stale");
+
+    // 新目录为空目录时仍能迁移
+    fs::remove_dir_all(library.join("HTTPStorages").join(BUNDLE_ID)).ok();
+    let old_http = library.join("HTTPStorages").join(LEGACY_BUNDLE_ID);
+    fs::create_dir_all(&old_http).unwrap();
+    fs::write(old_http.join("cookie"), b"c").unwrap();
+    fs::create_dir_all(library.join("HTTPStorages").join(BUNDLE_ID)).unwrap();
+    migrate_legacy_bundle_id_in(home.path());
+    assert_eq!(fs::read(library.join("HTTPStorages").join(BUNDLE_ID).join("cookie")).unwrap(), b"c");
+}
+
 fn none() -> SystemDirs {
     SystemDirs::default()
 }

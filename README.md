@@ -66,8 +66,6 @@ AI-image-Playground 不是从零重写，而是在 [CookSleep/gpt_image_playgrou
   - macOS：`.app` / `.dmg`（arm64、x86_64）
   - Windows：NSIS 安装包（x86_64、arm64）
 
-> 说明：本项目使用 Tauri 2 作为 Rust GUI 框架，并非 egui / pgui 立即模式界面。若你看到「Rust + GUI」的描述，指的就是 Rust 后端 + Tauri WebView 界面的组合。
-
 ## 🚀 本地开发与构建
 
 环境要求：Node.js 20+、Rust stable、对应平台的 Tauri 2 依赖（macOS 需 Xcode Command Line Tools；Windows 需 Visual Studio Build Tools 与 WebView2）。
@@ -130,7 +128,7 @@ npx tauri build --target x86_64-apple-darwin --bundles app --config src-tauri/ta
 
 ## 🧩 数据存储位置
 
-- **macOS**：`~/Library/Application Support/com.cooksleep.gpt-image-playground/`（为兼容旧版数据保留了原目录名）
+- **macOS**：`~/Library/Application Support/com.hiddensu.ai-image-playground/`（首次启动会自动从更名前的 `com.cooksleep.gpt-image-playground/` 迁移原有数据）
 - **Windows**：默认在安装目录下的 `data/`，可在设置中更改保存位置
 - 任务、图片、提示词库、配置均保存在本机；可在「设置 → 数据管理」导出备份。
 

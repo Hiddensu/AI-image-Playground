@@ -1,12 +1,15 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import type { ReleaseCache, ReleaseInfo } from '../lib/releaseUpdates'
-import { getReleasesApiUrl, isReleaseCacheFresh, RELEASE_CACHE_TTL_MS, mergeReleasePage, parseReleaseCache, parseReleasePage } from '../lib/releaseUpdates'
-import { readLocal, writeLocal } from '../lib/localRecord'
+import { getReleasesApiUrl, IGNORED_RELEASE_KEY, isReleaseCacheFresh, LEGACY_RELEASE_LOCAL_KEYS, RELEASE_CACHE_KEY, RELEASE_CACHE_TTL_MS, mergeReleasePage, parseReleaseCache, parseReleasePage } from '../lib/releaseUpdates'
+import { readLocal, removeLocal, writeLocal } from '../lib/localRecord'
 import { apiFetch } from '../lib/platform'
 
-const CACHE_KEY = 'release-cache-v1'
-const IGNORED_KEY = 'ignored-release-version'
+const CACHE_KEY = RELEASE_CACHE_KEY
+const IGNORED_KEY = IGNORED_RELEASE_KEY
+
+// 清除旧版本缓存的上游 Release 列表与忽略记录，避免「发现新版本」「更新日志」仍显示旧仓库的内容
+for (const key of LEGACY_RELEASE_LOCAL_KEYS) removeLocal(key)
 
 interface ReleaseUpdatesState {
   releases: ReleaseInfo[]

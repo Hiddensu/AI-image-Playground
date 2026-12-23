@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 
-const BUNDLE_ID: &str = "com.cooksleep.gpt-image-playground";
+const BUNDLE_ID: &str = crate::data_dir::BUNDLE_ID;
 const LANGUAGE_FILE: &str = "language";
 const KV_KEY: &str = "playground-language";
 

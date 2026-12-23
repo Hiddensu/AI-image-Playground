@@ -46,8 +46,6 @@ See [Releases](https://github.com/Hiddensu/AI-image-Playground/releases) for `v0
 - **UI: React 19 + TypeScript + Vite + Tailwind CSS + Zustand** rendered in the system WebView, bilingual (zh-CN / en), light / dark themes.
 - **Bundling: Tauri Bundler** — macOS `.app` / `.dmg` (arm64, x86_64), Windows NSIS installers (x64, arm64).
 
-> Note: this project uses Tauri 2 (Rust backend + WebView UI), not egui/pgui immediate-mode UI.
-
 ## 🚀 Development
 
 Requires Node.js 20+, Rust stable and the platform Tauri 2 prerequisites.

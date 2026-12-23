@@ -26,6 +26,12 @@ export interface ReleaseCache {
   releases: ReleaseInfo[]
 }
 
+// 缓存键带上仓库名：旧版（上游仓库）留下的缓存和忽略记录指向别处的版本号与链接，不能沿用
+export const RELEASE_CACHE_KEY = `release-cache-v2:${RELEASE_REPO}`
+export const IGNORED_RELEASE_KEY = `ignored-release-version:${RELEASE_REPO}`
+// 更名前的单仓库缓存键，启动时清理
+export const LEGACY_RELEASE_LOCAL_KEYS = ['release-cache-v1', 'ignored-release-version']
+
 export function getReleasesApiUrl(page: number) {
   return `https://api.github.com/repos/${RELEASE_REPO}/releases?per_page=${RELEASES_PER_PAGE}&page=${page}`
 }
