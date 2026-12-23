@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "category": "GraphicsAndDesign",
+    "shortDescription": "AI image pipeline workbench",
+    "longDescription": "AI-image-Playground is a cross-platform desktop workbench for batch AI image generation, prompt optimization, a local prompt library and annotation-based image editing.",
+    "linux": {
+      "deb": {
+        "section": "graphics"
+      },
+      "rpm": {
+        "release": "1"
+      }
+    }
+  }
+}

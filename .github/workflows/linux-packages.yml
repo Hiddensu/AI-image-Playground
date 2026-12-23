@@ -1,0 +1,135 @@
+name: Linux Packages
+
+# 手动触发：在 Ubuntu 上原生构建 Linux 安装包（deb / rpm / AppImage），
+# 并以 deb 的载荷生成 Arch pacman 包（.pkg.tar.zst），产物上传为 workflow artifact。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x64:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: linux-x64
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev patchelf \
+            rpm libfuse2 libarchive-tools zstd file desktop-file-utils
+
+      - run: npm ci
+
+      - name: Build Tauri bundles (deb, rpm, appimage)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: npx tauri build --target x86_64-unknown-linux-gnu --bundles deb,rpm,appimage
+
+      - name: Inspect bundles
+        run: |
+          set -eux
+          B=src-tauri/target/x86_64-unknown-linux-gnu/release/bundle
+          ls -la "$B/deb" "$B/rpm" "$B/appimage"
+          dpkg-deb -I "$B"/deb/*.deb
+          dpkg-deb -c "$B"/deb/*.deb | head -40
+          rpm -qpi "$B"/rpm/*.rpm
+          rpm -qpR "$B"/rpm/*.rpm | sort
+          file "$B"/appimage/*.AppImage
+          # AppImage 运行时可自解包检查内容
+          (cd "$RUNNER_TEMP" && mkdir -p appimage-check && cd appimage-check && "$B"/appimage/*.AppImage --appimage-extract >/dev/null && ls -la squashfs-root | head -20)
+
+      - name: Build pacman package (.pkg.tar.zst)
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          T=src-tauri/target/x86_64-unknown-linux-gnu/release
+          DEB=$(ls "$T"/bundle/deb/*.deb | head -1)
+          ROOT="$RUNNER_TEMP/pkgroot"
+          rm -rf "$ROOT" && mkdir -p "$ROOT"
+          dpkg-deb -x "$DEB" "$ROOT"
+          cd "$ROOT"
+          test -x usr/bin/ai-image-playground
+          SIZE=$(du -sb usr | cut -f1)
+          cat > .PKGINFO <<EOF
+          pkgname = ai-image-playground
+          pkgver = ${VERSION}-1
+          pkgdesc = AI image pipeline workbench
+          url = https://github.com/Hiddensu/AI-image-Playground
+          builddate = $(date +%s)
+          packager = Hiddensu
+          size = ${SIZE}
+          arch = x86_64
+          license = AGPL-3.0-only
+          depend = gtk3
+          depend = webkit2gtk-4.1
+          depend = libsoup3
+          depend = glib2
+          depend = cairo
+          depend = gdk-pixbuf2
+          depend = librsvg
+          depend = xdotool
+          depend = hicolor-icon-theme
+          EOF
+          bsdtar --uid 0 --gid 0 --uname root --gname root \
+            -czf .MTREE --format=mtree \
+            --options='!all,use-set,type,uid,gid,mode,time,size,md5,sha256,link' \
+            .PKGINFO usr
+          bsdtar --uid 0 --gid 0 --uname root --gname root -cf - .PKGINFO .MTREE usr \
+            | zstd -19 -T0 -q -c > "$RUNNER_TEMP/AI-image-Playground_${VERSION}_linux_x64.pkg.tar.zst"
+          tar --zstd -tvf "$RUNNER_TEMP/AI-image-Playground_${VERSION}_linux_x64.pkg.tar.zst" | head -20
+
+      - name: Collect artifacts
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          T=src-tauri/target/x86_64-unknown-linux-gnu/release
+          mkdir -p dist-linux
+          cp "$T"/bundle/deb/*.deb "dist-linux/AI-image-Playground_${VERSION}_linux_x64.deb"
+          cp "$T"/bundle/rpm/*.rpm "dist-linux/AI-image-Playground_${VERSION}_linux_x64.rpm"
+          cp "$T"/bundle/appimage/*.AppImage "dist-linux/AI-image-Playground_${VERSION}_linux_x64.AppImage"
+          cp "$RUNNER_TEMP/AI-image-Playground_${VERSION}_linux_x64.pkg.tar.zst" dist-linux/
+          (cd dist-linux && sha256sum *.deb *.rpm *.pkg.tar.zst *.AppImage > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
+          ls -la dist-linux
+
+      - name: Verify deb installs on Ubuntu
+        run: |
+          set -eux
+          sudo apt-get install -y xvfb ./dist-linux/*.deb
+          dpkg -l | grep -i playground
+          ldd /usr/bin/ai-image-playground | grep -i "not found" && exit 1 || true
+          dpkg -L ai-image-playground 2>/dev/null | head -30 || dpkg -L "$(dpkg -l | awk '/playground/{print $2; exit}')" | head -30
+
+      - name: Verify pacman package on Arch Linux
+        run: |
+          set -eux
+          docker run --rm -v "$PWD/dist-linux:/pkg:ro" archlinux:base bash -c '
+            pacman -Syu --noconfirm --quiet
+            pacman -U --noconfirm /pkg/*.pkg.tar.zst
+            pacman -Q ai-image-playground
+            ldd /usr/bin/ai-image-playground | grep -i "not found" && exit 1 || true
+            pacman -Ql ai-image-playground | head -30
+          '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64-packages
+          path: dist-linux/*
+          if-no-files-found: error
